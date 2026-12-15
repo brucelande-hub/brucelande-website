@@ -1,6 +1,6 @@
 {
   "redirects": [
-    { "source": "/play-along", "destination": "https://cms-paid-dev.vercel.app/BRUCE_LANDE_PLAYER.html", "permanent": false },
+    { "source": "/play-along", "destination": "https://cms-paid-dev.vercel.app/PLAY_ALONG_WITH_BRUCE.html", "permanent": false },
     { "source": "/player", "destination": "https://cms-paid-dev.vercel.app/BRUCE_LANDE_PLAYER.html", "permanent": false }
   ]
 }
