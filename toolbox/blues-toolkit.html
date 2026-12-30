@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blues Guitar Toolkit — Three Scales, All the Blues</title>
+<style>
+  :root {
+    --root-c:  #f9a825; /* Gold  — root note */
+    --pent-c:  #3b82f6; /* Blue  — minor pentatonic */
+    --blue-c:  #ef4444; /* Red   — blue note (b5) */
+    --maj-c:   #22c55e; /* Green — major pent additions */
+    --bg:      #111827;
+    --card:    #1f2937;
+    --border:  #374151;
+    --text:    #f3f4f6;
+    --muted:   #9ca3af;
+    --gold:    #f9a825;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; padding: 16px; min-height: 100vh; }
+
+  h1 { font-size: 1.8rem; color: var(--gold); text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+
+  /* ── KEY SELECTOR ────────────────────────── */
+  .key-section { text-align: center; margin-bottom: 18px; }
+  .key-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .key-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .key-btn {
+    min-width: 42px; padding: 10px 8px; background: var(--card);
+    border: 2px solid var(--border); border-radius: 8px;
+    color: var(--muted); font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all .15s; text-align: center;
+  }
+  .key-btn:hover { border-color: #6b7280; color: var(--text); }
+  .key-btn.active { background: #78350f; border-color: var(--gold); color: var(--gold); font-size: 1.1rem; }
+
+  /* ── SCALE TOGGLES ───────────────────────── */
+  .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+  .tog {
+    padding: 8px 16px; border-radius: 20px; border: 2px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tog .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .tog.on-pent  { border-color: var(--pent-c); color: #93c5fd; background: #1e3a8a22; }
+  .tog.on-blue  { border-color: var(--blue-c); color: #fca5a5; background: #450a0a22; }
+  .tog.on-maj   { border-color: var(--maj-c);  color: #86efac; background: #052e1622; }
+
+  /* ── FRETBOARD ───────────────────────────── */
+  .neck-wrap { overflow-x: auto; margin-bottom: 24px; }
+  .neck-table { border-collapse: collapse; width: 100%; min-width: 520px; }
+
+  /* Fret number header */
+  .neck-table th {
+    background: #111827; color: var(--muted); font-size: 0.72rem;
+    text-align: center; padding: 4px 2px; border: none; font-weight: 600;
+  }
+  .neck-table th.marker { color: var(--gold); }
+  .neck-table th.open-label { color: #4b5563; }
+
+  /* String rows */
+  .neck-table td {
+    height: 36px; width: 36px; text-align: center; vertical-align: middle;
+    position: relative; border-right: 1px solid #374151;
+  }
+  /* The string line */
+  .neck-table td::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%; transform: translateY(-50%);
+    height: 1px; background: #4b5563;
+    pointer-events: none;
+  }
+  /* Low E string — thicker string line */
+  .neck-table tr:first-child td::before { height: 3px; }
+  .neck-table tr:nth-child(2) td::before { height: 2.5px; }
+  .neck-table tr:nth-child(3) td::before { height: 2px; }
+  .neck-table tr:nth-child(4) td::before { height: 1.5px; }
+  /* High e — thinnest */
+  .neck-table tr:last-child td::before { height: 0.5px; }
+
+  /* Nut (open string column) */
+  td.nut { border-right: 4px solid #9ca3af; background: #111827; width: 24px; }
+  td.nut::before { display: none; }
+  .str-name { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+  /* Dot base — hidden by default */
+  .dot-wrap {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 800;
+    opacity: 0;
+    transition: opacity .2s;
+    z-index: 1;
+    white-space: nowrap;
+  }
+  /* Note type classes */
+  .dot-root  { background: var(--root-c); color: #111; opacity: 1 !important; box-shadow: 0 0 8px rgba(249,168,37,0.7); }
+  .dot-pent  { background: var(--pent-c); color: #fff; }
+  .dot-blue  { background: var(--blue-c); color: #fff; }
+  .dot-maj   { background: var(--maj-c);  color: #111; width: 22px; height: 22px; }
+
+  /* Visibility controlled by JS classes on body */
+  body.show-pent  .dot-pent  { opacity: 1; }
+  body.show-blue  .dot-blue  { opacity: 1; }
+  body.show-maj   .dot-maj   { opacity: 1; }
+
+  /* Fret position markers (dots on actual guitars) */
+  .fret-marker-dots {
+    display: flex; justify-content: space-around;
+    padding: 4px 0;
+    min-width: 520px;
+  }
+  .fret-marker-dots span {
+    width: 36px; text-align: center; font-size: 0.7rem;
+    color: #4b5563;
+  }
+  .fret-marker-dots span.mark { color: var(--gold); }
+
+  /* ── MONEY NOTES ─────────────────────────── */
+  .money-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-bottom: 24px; max-width: 700px; margin-left: auto; margin-right: auto;
+  }
+  .money-card {
+    background: var(--card); border-radius: 12px; padding: 14px;
+    text-align: center; border: 2px solid var(--border);
+  }
+  .money-card.c-pent { border-color: var(--pent-c); }
+  .money-card.c-red  { border-color: var(--blue-c); }
+  .money-card.c-maj  { border-color: var(--maj-c); }
+
+  .money-interval { font-size: 2rem; font-weight: 900; line-height: 1; }
+  .c-pent .money-interval { color: #93c5fd; }
+  .c-red  .money-interval { color: #fca5a5; }
+  .c-maj  .money-interval { color: #86efac; }
+
+  .money-note  { font-size: 1.3rem; font-weight: 700; color: #fff; margin: 4px 0; }
+  .money-name  { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+  .money-tip   { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+  /* ── 12-BAR ──────────────────────────────── */
+  .twelve-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    max-width: 700px; margin: 0 auto 24px;
+    text-align: center;
+  }
+  .twelve-bar h3 { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .bar-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .bar-cell {
+    background: #111827; border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px;
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--text); min-width: 44px; text-align: center;
+  }
+  .bar-cell.chord-I   { border-color: var(--root-c); color: var(--gold); }
+  .bar-cell.chord-IV  { border-color: var(--pent-c); color: #93c5fd; }
+  .bar-cell.chord-V   { border-color: var(--blue-c); color: #fca5a5; }
+
+  /* ── LEGEND ──────────────────────────────── */
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+  .leg-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+  @media (max-width: 600px) {
+    .money-row { grid-template-columns: 1fr; max-width: 300px; }
+    h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body class="show-pent">
+<div style="background:#1b1b1b;color:#f3e6c8;font:15px/1.4 Arial,sans-serif;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;position:relative;z-index:9999">
+<span><b>The Free Guitar Academy Toolbox</b> &middot; free from Bruce Lande, 60 years on guitar</span>
+<span><a href="index.html" style="color:#f3c36b">All tools</a> &middot; <a href="https://www.patreon.com/BLGuitarTABS/membership" style="color:#f3c36b">Free TABs on Patreon</a> &middot; <a href="https://www.youtube.com/@BruceLande" style="color:#f3c36b">YouTube lessons</a></span></div>
+
+
+<h1>Blues Guitar Toolkit</h1>
+<p class="subtitle">Three scales. Three money notes. Pick your key and play.</p>
+
+<!-- KEY SELECTOR -->
+<div class="key-section">
+  <div class="key-label">Select Your Key</div>
+  <div class="key-row" id="keyRow">
+    <button class="key-btn active" data-key="A">A</button>
+    <button class="key-btn" data-key="Bb">B♭</button>
+    <button class="key-btn" data-key="B">B</button>
+    <button class="key-btn" data-key="C">C</button>
+    <button class="key-btn" data-key="Db">D♭</button>
+    <button class="key-btn" data-key="D">D</button>
+    <button class="key-btn" data-key="Eb">E♭</button>
+    <button class="key-btn" data-key="E">E</button>
+    <button class="key-btn" data-key="F">F</button>
+    <button class="key-btn" data-key="F#">F♯</button>
+    <button class="key-btn" data-key="G">G</button>
+    <button class="key-btn" data-key="Ab">A♭</button>
+  </div>
+</div>
+
+<!-- SCALE TOGGLES -->
+<div class="toggle-row">
+  <button class="tog on-pent" id="togPent">
+    <span class="dot" style="background:var(--pent-c)"></span>
+    Minor Pentatonic
+  </button>
+  <button class="tog" id="togBlue">
+    <span class="dot" style="background:var(--blue-c)"></span>
+    + Blue Note (♭5)
+  </button>
+  <button class="tog" id="togMaj">
+    <span class="dot" style="background:var(--maj-c)"></span>
+    + Major Pent
+  </button>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:var(--root-c)"></div> Root</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--pent-c)"></div> Minor Pentatonic</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--blue-c)"></div> Blue Note (♭5)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--maj-c); width:12px; height:12px;"></div> Major Pent adds</div>
+</div>
+
+<!-- FRETBOARD -->
+<div class="neck-wrap">
+  <table class="neck-table" id="neckTable">
+    <thead id="neckHead"></thead>
+    <tbody id="neckBody"></tbody>
+  </table>
+</div>
+
+<!-- MONEY NOTES -->
+<div class="money-row" id="moneyRow">
+  <!-- Rendered by JS -->
+</div>
+
+<!-- 12-BAR BLUES -->
+<div class="twelve-bar">
+  <h3>12-Bar Blues in <span id="keyLabel">A</span></h3>
+  <div class="bar-row" id="barRow">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  THEORY
+// ─────────────────────────────────────────────────────────
+
+const NOTE_IDX = {
+  'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,
+  'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,
+  'A':9,'A#':10,'Bb':10,'B':11
+};
+
+const KEY_NAMES = {
+  'A':'A','Bb':'B♭','B':'B','C':'C','Db':'D♭','D':'D',
+  'Eb':'E♭','E':'E','F':'F','F#':'F♯','G':'G','Ab':'A♭'
+};
+
+const FLAT_KEYS = new Set(['Bb','Db','Eb','F','Ab']);
+
+const SHARP_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_NAMES  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+
+function noteName(idx, useFlat) {
+  return (useFlat ? FLAT_NAMES : SHARP_NAMES)[(idx+12)%12];
+}
+
+// Scale intervals (semitones from root)
+const MINOR_PENT  = [0, 3, 5, 7, 10];      // R b3 4 5 b7
+const BLUE_NOTE   = [6];                    // b5 — the ONE extra note
+const MAJOR_ADDS  = [2, 9];                 // 2nd and 6th from major pent not in minor pent
+
+// Role of each interval
+const INTERVAL_ROLE = {
+  0:  'root',
+  3:  'b3',   // bend to 3
+  5:  '4',
+  6:  'b5',   // blue note
+  7:  '5',
+  10: 'b7',
+  2:  '2',    // major pent
+  9:  '6',    // major pent
+};
+
+// Open string indices (EADGBE, low to high)
+const OPEN = [4, 9, 2, 7, 11, 4]; // Low E, A, D, G, B, High e
+const STR_NAMES = ['Low E','A','D','G','B','High e'];
+const MAX_FRET = 12;
+const FRET_MARKER_FRETS = new Set([3,5,7,9,12]);
+
+// ─────────────────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────────────────
+
+let currentKey = 'A';
+let showBlue = false;
+let showMaj = false;
+
+// ─────────────────────────────────────────────────────────
+//  COMPUTE
+// ─────────────────────────────────────────────────────────
+
+function getScaleSet(rootIdx) {
+  const useFlat = FLAT_KEYS.has(currentKey);
+  const notes = {};
+
+  const allIntervals = [
+    ...MINOR_PENT.map(i => ({ i, type: i === 0 ? 'root' : 'pent' })),
+    ...BLUE_NOTE.map(i => ({ i, type: 'blue' })),
+    ...MAJOR_ADDS.map(i => ({ i, type: 'maj' })),
+  ];
+
+  for (const { i, type } of allIntervals) {
+    const idx = (rootIdx + i + 12) % 12;
+    const name = noteName(idx, useFlat);
+    const role = INTERVAL_ROLE[i] || '';
+    if (!notes[idx] || type === 'root') {
+      notes[idx] = { type, name, role };
+    }
+  }
+  return notes;
+}
+
+function getNotesOnNeck(rootIdx) {
+  const scaleSet = getScaleSet(rootIdx);
+  const grid = [];
+
+  for (let s = 0; s < 6; s++) {
+    const row = [];
+    for (let f = 0; f <= MAX_FRET; f++) {
+      const noteIdx = (OPEN[s] + f) % 12;
+      const info = scaleSet[noteIdx] || null;
+      row.push(info);
+    }
+    grid.push(row);
+  }
+  return { grid, scaleSet };
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDER NECK
+// ─────────────────────────────────────────────────────────
+
+function renderNeck(rootIdx) {
+  const { grid } = getNotesOnNeck(rootIdx);
+
+  // Header
+  const head = document.getElementById('neckHead');
+  let hhtml = '<tr><th class="open-label">Open</th>';
+  for (let f = 1; f <= MAX_FRET; f++) {
+    const cls = FRET_MARKER_FRETS.has(f) ? 'marker' : '';
+    hhtml += `<th class="${cls}">${f}</th>`;
+  }
+  hhtml += '</tr>';
+  head.innerHTML = hhtml;
+
+  // Body
+  const body = document.getElementById('neckBody');
+  let bhtml = '';
+
+  for (let s = 0; s < 6; s++) {
+    bhtml += '<tr>';
+    // Open string (fret 0) with nut
+    bhtml += `<td class="nut">`;
+    const openNote = grid[s][0];
+    if (openNote) {
+      bhtml += dotHTML(openNote);
+    }
+    bhtml += '</td>';
+
+    for (let f = 1; f <= MAX_FRET; f++) {
+      const note = grid[s][f];
+      bhtml += `<td>`;
+      if (note) bhtml += dotHTML(note);
+      bhtml += '</td>';
+    }
+    bhtml += '</tr>';
+  }
+  body.innerHTML = bhtml;
+}
+
+function dotHTML(note) {
+  const cls = 'dot-wrap dot-' + note.type;
+  let label = '';
+  if (note.type === 'root') label = 'R';
+  else if (note.role === 'b3') label = 'b3';
+  else if (note.role === 'b5') label = '♭5';
+  else if (note.role === 'b7') label = 'b7';
+  else label = note.name;
+  return `<div class="${cls}">${label}</div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDER MONEY NOTES
+// ─────────────────────────────────────────────────────────
+
+function renderMoney(rootIdx) {
+  const useFlat = FLAT_KEYS.has(currentKey);
+  const b3  = noteName((rootIdx + 3)  % 12, useFlat);
+  const nat3 = noteName((rootIdx + 4) % 12, useFlat);
+  const b5  = noteName((rootIdx + 6)  % 12, useFlat);
+  const b7  = noteName((rootIdx + 10) % 12, useFlat);
+
+  document.getElementById('moneyRow').innerHTML = `
+    <div class="money-card c-pent">
+      <div class="money-interval">b3→3</div>
+      <div class="money-note">${b3} → ${nat3}</div>
+      <div class="money-name">The Blues Bend</div>
+      <div class="money-tip">Fret the ${b3}, bend up to ${nat3}. This one move IS the sound of blues. Every string, every position.</div>
+    </div>
+    <div class="money-card c-red">
+      <div class="money-interval">♭5</div>
+      <div class="money-note">${b5}</div>
+      <div class="money-name">The Blue Note</div>
+      <div class="money-tip">Maximum tension. Pass through it — don't stay. One note separates pentatonic from blues.</div>
+    </div>
+    <div class="money-card c-maj">
+      <div class="money-interval">b7</div>
+      <div class="money-note">${b7}</div>
+      <div class="money-name">Dominant Pull</div>
+      <div class="money-tip">The note that makes blues sound unresolved and hungry. Land on it, push off it, repeat.</div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDER 12-BAR
+// ─────────────────────────────────────────────────────────
+
+function chord7(rootIdx, useFlat) {
+  return noteName(rootIdx, useFlat) + '7';
+}
+
+function render12Bar(rootIdx) {
+  const useFlat = FLAT_KEYS.has(currentKey);
+  const I  = chord7(rootIdx,          useFlat);
+  const IV = chord7((rootIdx + 5)%12, useFlat);
+  const V  = chord7((rootIdx + 7)%12, useFlat);
+
+  document.getElementById('keyLabel').textContent = KEY_NAMES[currentKey] || currentKey;
+
+  // Standard 12-bar: I I I I | IV IV I I | V IV I V
+  const bars = [
+    {ch:I, cls:'chord-I'},  {ch:I, cls:'chord-I'},  {ch:I, cls:'chord-I'},  {ch:I, cls:'chord-I'},
+    {ch:IV,cls:'chord-IV'}, {ch:IV,cls:'chord-IV'}, {ch:I, cls:'chord-I'},  {ch:I, cls:'chord-I'},
+    {ch:V, cls:'chord-V'},  {ch:IV,cls:'chord-IV'}, {ch:I, cls:'chord-I'},  {ch:V, cls:'chord-V'},
+  ];
+
+  document.getElementById('barRow').innerHTML =
+    bars.map((b, i) => `<div class="bar-cell ${b.cls}" title="Bar ${i+1}">${b.ch}</div>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  FULL RENDER
+// ─────────────────────────────────────────────────────────
+
+function render() {
+  const rootIdx = NOTE_IDX[currentKey] ?? 9;
+  renderNeck(rootIdx);
+  renderMoney(rootIdx);
+  render12Bar(rootIdx);
+}
+
+// ─────────────────────────────────────────────────────────
+//  EVENTS
+// ─────────────────────────────────────────────────────────
+
+document.getElementById('keyRow').addEventListener('click', e => {
+  const btn = e.target.closest('.key-btn');
+  if (!btn) return;
+  document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentKey = btn.dataset.key;
+  render();
+});
+
+document.getElementById('togPent').addEventListener('click', function() {
+  // Minor pent is always on — it's the foundation. Toggle just dims non-money notes.
+  // Keep this as always-on for simplicity (KISS).
+});
+
+document.getElementById('togBlue').addEventListener('click', function() {
+  showBlue = !showBlue;
+  this.classList.toggle('on-blue', showBlue);
+  document.body.classList.toggle('show-blue', showBlue);
+});
+
+document.getElementById('togMaj').addEventListener('click', function() {
+  showMaj = !showMaj;
+  this.classList.toggle('on-maj', showMaj);
+  document.body.classList.toggle('show-maj', showMaj);
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solo Trainer — Play Along</title>
+<style>
+  :root {
+    --red: #ef4444;
+    --orange: #f57c00;
+    --gold: #f9a825;
+    --blue: #3b82f6;
+    --green: #22c55e;
+    --bg: #0a0f1a;
+    --card: #111827;
+    --border: #1f2937;
+    --text: #f3f4f6;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; padding: 16px; min-height: 100vh; }
+
+  h1 { font-size: 1.6rem; color: var(--gold); text-align: center; margin-bottom: 3px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+
+  /* ── SETUP PANEL ─────────────────────────── */
+  .setup {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .setup-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .setup-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+  .setup-group label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .chord-input-sm {
+    background: #0a0f1a; color: var(--text); border: 1px solid #374151;
+    border-radius: 7px; padding: 8px 10px; font-size: 1rem;
+    font-family: 'Courier New', monospace; width: 100%;
+  }
+  .chord-input-sm:focus { outline: none; border-color: var(--gold); }
+
+  select.ctrl {
+    background: #0a0f1a; color: var(--text); border: 1px solid #374151;
+    border-radius: 7px; padding: 8px 10px; font-size: 0.95rem; width: 100%;
+  }
+
+  .bpm-row { display: flex; align-items: center; gap: 8px; }
+  .bpm-num { font-size: 1.4rem; font-weight: 800; color: var(--gold); min-width: 42px; text-align: center; }
+  input[type=range] { flex: 1; accent-color: var(--gold); height: 4px; }
+
+  .bars-row { display: flex; gap: 6px; }
+  .bar-opt {
+    flex: 1; padding: 8px 4px; text-align: center; background: #0a0f1a;
+    border: 1px solid #374151; border-radius: 6px; color: var(--muted);
+    font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  }
+  .bar-opt.active { border-color: var(--gold); color: var(--gold); background: #1a1400; }
+
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .pre-btn {
+    padding: 5px 12px; background: #0a0f1a; border: 1px solid #374151;
+    border-radius: 14px; color: var(--muted); font-size: 0.78rem; cursor: pointer;
+  }
+  .pre-btn:hover { border-color: #6b7280; color: var(--text); }
+
+  /* ── PLAY BUTTON ─────────────────────────── */
+  .play-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 10px;
+    font-size: 1.2rem; font-weight: 800; cursor: pointer; margin-bottom: 16px;
+    transition: all .2s; letter-spacing: .04em;
+  }
+  .play-btn.stopped {
+    background: #166534; color: #86efac;
+    box-shadow: 0 0 20px rgba(34,197,94,0.25);
+  }
+  .play-btn.stopped:hover { background: #15803d; }
+  .play-btn.playing {
+    background: #7f1d1d; color: #fca5a5;
+    box-shadow: 0 0 20px rgba(239,68,68,0.3);
+    animation: playpulse 1s ease-in-out infinite;
+  }
+  @keyframes playpulse {
+    0%,100% { box-shadow: 0 0 16px rgba(239,68,68,0.25); }
+    50%      { box-shadow: 0 0 32px rgba(239,68,68,0.5); }
+  }
+
+  /* ── MAIN DISPLAY ────────────────────────── */
+  .main-display { margin-bottom: 16px; }
+
+  /* Next chord preview */
+  .next-preview {
+    text-align: center; margin-bottom: 8px;
+    font-size: 0.8rem; color: var(--muted);
+    min-height: 22px;
+  }
+  .next-preview strong { color: #9ca3af; }
+
+  /* Current chord big card */
+  .current-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    position: relative;
+    min-height: 280px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: border-color .3s;
+  }
+  .current-card.active { border-color: var(--red); }
+
+  .current-bar { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .current-chord-name { font-size: 4rem; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 8px; }
+  .current-mode-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+
+  /* The big target note */
+  .target-note {
+    font-size: 5.5rem; font-weight: 900; line-height: 1;
+    color: var(--red);
+    text-shadow: 0 0 30px rgba(239,68,68,0.5);
+    margin-bottom: 4px;
+    animation: glow 1.8s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100% { text-shadow: 0 0 20px rgba(239,68,68,0.4); }
+    50%      { text-shadow: 0 0 50px rgba(239,68,68,0.9), 0 0 80px rgba(239,68,68,0.3); }
+  }
+  .target-role { font-size: 0.9rem; color: #fca5a5; margin-bottom: 14px; }
+
+  /* The "where to find it" positions */
+  .positions {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    max-width: 420px;
+  }
+  .pos-chip {
+    background: #1f2937; border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 9px;
+    font-size: 0.82rem; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .pos-chip .str { font-size: 0.68rem; color: #6b7280; }
+  .pos-chip .fr { font-size: 1rem; font-weight: 800; color: #e5e7eb; }
+
+  /* "No target" state */
+  .no-target { color: var(--muted); font-size: 1.1rem; }
+
+  /* ── BEAT INDICATOR ──────────────────────── */
+  .beat-row {
+    display: flex; gap: 10px; justify-content: center; margin: 14px 0 0;
+  }
+  .beat-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #1f2937; border: 2px solid #374151;
+    transition: all .05s;
+  }
+  .beat-dot.on { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.7); }
+  .beat-dot.one { background: #374151; border-color: var(--gold); }
+  .beat-dot.one.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 12px rgba(249,168,37,0.8); }
+
+  /* ── PROGRESS BAR ────────────────────────── */
+  .prog-bar-wrap { height: 4px; background: #1f2937; border-radius: 2px; margin-bottom: 4px; overflow: hidden; }
+  .prog-bar { height: 100%; background: var(--red); width: 0%; transition: width 0.1s linear; }
+
+  /* ── CHORD STRIP ─────────────────────────── */
+  .chord-strip {
+    display: flex; gap: 5px; overflow-x: auto; padding: 8px 0;
+    margin-top: 8px;
+  }
+  .strip-chord {
+    flex-shrink: 0; min-width: 54px; padding: 6px 8px; text-align: center;
+    background: #111827; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.95rem; font-weight: 700; color: var(--muted);
+    transition: all .2s;
+  }
+  .strip-chord .strip-note { font-size: 0.65rem; color: #4b5563; margin-top: 2px; }
+  .strip-chord.current { background: #450a0a; border-color: var(--red); color: #fca5a5; }
+  .strip-chord.current .strip-note { color: #fca5a5; }
+  .strip-chord.next-up { border-color: #374151; color: var(--text); }
+
+  /* ── SOUND TOGGLES ──────────────────────── */
+  .sound-row { display:flex;gap:16px;justify-content:center;margin-bottom:12px;flex-wrap:wrap; }
+  .sound-row label { display:flex;align-items:center;gap:7px;font-size:.88rem;color:#9ca3af;cursor:pointer; }
+  .sound-row input[type=checkbox] { accent-color:var(--gold);width:16px;height:16px; }
+
+  /* ── STOPPED STATE ───────────────────────── */
+  .idle-msg {
+    text-align: center; color: var(--muted);
+    font-size: 1rem; padding: 40px 20px;
+    line-height: 1.6;
+  }
+  .idle-msg strong { color: var(--gold); display: block; font-size: 1.3rem; margin-bottom: 8px; }
+
+  @media (max-width: 500px) {
+    .current-chord-name { font-size: 3rem; }
+    .target-note { font-size: 4rem; }
+  }
+
+  /* ── FRETBOARD ──────────────────────── */
+  .fb-wrap { margin: 10px 0; overflow-x: auto; background: #0d1526; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+  .fb-wrap canvas { display: block; margin: 0 auto; }
+  .fb-legend { display: flex; gap: 12px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+  .fbl { font-size: .75rem; color: #9ca3af; display: flex; align-items: center; gap: 5px; }
+  .fbl-dot { width: 11px; height: 11px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div style="background:#1b1b1b;color:#f3e6c8;font:15px/1.4 Arial,sans-serif;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;position:relative;z-index:9999">
+<span><b>The Free Guitar Academy Toolbox</b> &middot; free from Bruce Lande, 60 years on guitar</span>
+<span><a href="index.html" style="color:#f3c36b">All tools</a> &middot; <a href="https://www.patreon.com/BLGuitarTABS/membership" style="color:#f3c36b">Free TABs on Patreon</a> &middot; <a href="https://www.youtube.com/@BruceLande" style="color:#f3c36b">YouTube lessons</a></span></div>
+
+
+<h1>Solo Trainer</h1>
+<p class="subtitle">Play along — chord by chord — Guitar Pro style</p>
+
+<!-- SETUP -->
+<div class="setup">
+  <div class="setup-row">
+    <div class="setup-group" style="flex:2;min-width:180px">
+      <label>Progression (space separated)</label>
+      <input type="text" class="chord-input-sm" id="progInput" value="A  E  F#m  G  D  Dm">
+    </div>
+    <div class="setup-group">
+      <label>Target</label>
+      <select class="ctrl" id="targetMode">
+        <option value="guide">Guide tones (3rd + 7th)</option>
+        <option value="all">All chord tones (map the chord)</option>
+        <option value="approach">Approach → 3rd (Jack Ruch move)</option>
+        <option value="third">3rd only</option>
+        <option value="root">Root (warm up)</option>
+      </select>
+    </div>
+    <div class="setup-group">
+      <label>BPM — <span id="bpmLabel">100</span></label>
+      <div class="bpm-row">
+        <input type="range" id="bpmSlider" min="40" max="260" value="100">
+      </div>
+    </div>
+    <div class="setup-group" style="max-width:140px">
+      <label>Bars per chord</label>
+      <div class="bars-row">
+        <div class="bar-opt" data-bars="0.5">½</div>
+        <div class="bar-opt active" data-bars="1">1</div>
+        <div class="bar-opt" data-bars="2">2</div>
+        <div class="bar-opt" data-bars="4">4</div>
+      </div>
+    </div>
+  </div>
+  <div class="preset-row">
+    <span style="font-size:.72rem;color:var(--muted);align-self:center">Jazz:</span>
+    <button class="pre-btn" data-prog="Dm7  G7  Cmaj7">ii-V-I in C</button>
+    <button class="pre-btn" data-prog="Am7  D7  Gmaj7">ii-V-I in G</button>
+    <button class="pre-btn" data-prog="Cm7  F7  Bbmaj7  Ebmaj7  Am7b5  D7  Gm7">Autumn Leaves</button>
+    <button class="pre-btn" data-prog="Fmaj7  Dm7  Gm7  C7  Am7  D7  Gm7  C7">Rhythm Changes A</button>
+    <button class="pre-btn" data-prog="Cmaj7  Am7  Dm7  G7  Em7  Am7  Dm7  G7">All The Things A</button>
+    <button class="pre-btn" data-prog="Gmaj7  Bb7  Ebmaj7  F#7  Bmaj7  D7  Gmaj7">Giant Steps (1/2)</button>
+  </div>
+  <div class="preset-row" style="margin-top:4px">
+    <span style="font-size:.72rem;color:var(--muted);align-self:center">Blues:</span>
+    <button class="pre-btn" data-prog="F7  Bb7  F7  F7  Bb7  Bb7  F7  Dm7  Gm7  C7  F7  C7">Bird Blues (F)</button>
+    <button class="pre-btn" data-prog="A7  D7  A7  A7  D7  D7  A7  A7  E7  D7  A7  E7">12-bar A</button>
+    <button class="pre-btn" data-prog="E7  A7  E7  E7  A7  A7  E7  E7  B7  A7  E7  B7">12-bar E</button>
+    <button class="pre-btn" data-prog="Am7b5  D7  Gm7  Cm7  F7  Bbmaj7  Ebmaj7  Am7b5  D7  Gm7">Minor Blues</button>
+  </div>
+</div>
+
+<!-- SOUND TOGGLES -->
+<div class="sound-row">
+  <label><input type="checkbox" id="togNote" checked> ♩ Guitar notes</label>
+  <label><input type="checkbox" id="togMetro" checked> 🥁 Metronome</label>
+</div>
+
+<!-- PLAY BUTTON -->
+<button class="play-btn stopped" id="playBtn">▶ PLAY — START SOLOING</button>
+
+<!-- PROGRESS -->
+<div class="prog-bar-wrap"><div class="prog-bar" id="progBar"></div></div>
+
+<!-- MAIN DISPLAY -->
+<div class="main-display">
+  <div class="next-preview" id="nextPreview">&nbsp;</div>
+
+  <div class="current-card" id="currentCard">
+    <div class="idle-msg" id="idleMsg">
+      <strong>Ready to solo.</strong>
+      Load a progression, set BPM + bars/chord, choose a target mode, then hit PLAY.<br>
+      <span style="color:#9ca3af;font-size:.88rem">Guide tones: hear 3rd+7th movement · All chord tones: map the whole chord · Approach: half-step below 3rd (Jack Ruch move)</span>
+    </div>
+  </div>
+
+  <div class="beat-row" id="beatRow">
+    <div class="beat-dot one" id="b1"></div>
+    <div class="beat-dot" id="b2"></div>
+    <div class="beat-dot" id="b3"></div>
+    <div class="beat-dot" id="b4"></div>
+  </div>
+
+  <!-- FRETBOARD -->
+  <div class="fb-wrap">
+    <canvas id="fbCanvas" width="520" height="145"></canvas>
+    <div class="fb-legend">
+      <div class="fbl"><div class="fbl-dot" style="background:#ef4444"></div> 3rd</div>
+      <div class="fbl"><div class="fbl-dot" style="background:#fb923c"></div> 7th</div>
+      <div class="fbl"><div class="fbl-dot" style="background:#fbbf24"></div> 5th</div>
+      <div class="fbl"><div class="fbl-dot" style="background:#9ca3af"></div> Root</div>
+      <div class="fbl"><div class="fbl-dot" style="background:rgba(249,115,22,.6);border:1px solid #f97316"></div> Next target</div>
+    </div>
+  </div>
+
+  <div class="chord-strip" id="chordStrip"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  MUSIC THEORY
+// ─────────────────────────────────────────────────────────
+
+const NOTE_IDX = {
+  'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,
+  'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,
+  'A':9,'A#':10,'Bb':10,'B':11
+};
+const SHARP_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_NAMES  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const FLAT_KEYS   = new Set(['F','Bb','Eb','Ab','Db','Gb']);
+
+function noteName(idx, useFlat) {
+  return (useFlat ? FLAT_NAMES : SHARP_NAMES)[(idx+12)%12];
+}
+
+const QUALITIES = {
+  maj:  { intervals:[0,4,7],    roles:['Root','3rd','5th'] },
+  min:  { intervals:[0,3,7],    roles:['Root','3rd','5th'] },
+  dom7: { intervals:[0,4,7,10], roles:['Root','3rd','5th','7th'] },
+  maj7: { intervals:[0,4,7,11], roles:['Root','3rd','5th','7th'] },
+  min7: { intervals:[0,3,7,10], roles:['Root','3rd','5th','7th'] },
+  m7b5: { intervals:[0,3,6,10], roles:['Root','3rd','b5','7th'] },
+  dim:  { intervals:[0,3,6],    roles:['Root','3rd','b5'] },
+};
+
+function parseChord(raw) {
+  const s = raw.trim();
+  if (!s) return null;
+  const rm = s.match(/^([A-G][#b]?)/);
+  if (!rm) return null;
+  const rootStr = rm[1];
+  const rootIdx = NOTE_IDX[rootStr];
+  if (rootIdx === undefined) return null;
+  const rest = s.slice(rm[0].length);
+  const useFlat = FLAT_KEYS.has(rootStr) || rootStr.includes('b');
+  const rl = rest.toLowerCase();
+
+  let qualKey = 'maj', suf = '';
+  if      (/^maj7/.test(rl))              { qualKey='maj7'; suf='maj7'; }
+  else if (/^m7b5/.test(rl)||/^ø/.test(rl)){ qualKey='m7b5'; suf='m7b5'; }
+  else if (/^m7|^min7/.test(rl))          { qualKey='min7'; suf='m7'; }
+  else if (/^m(in)?$/.test(rl))           { qualKey='min';  suf='m'; }
+  else if (/^7$/.test(rl))                { qualKey='dom7'; suf='7'; }
+  else if (/^dim|^°/.test(rl))            { qualKey='dim';  suf='°'; }
+
+  const q = QUALITIES[qualKey];
+  const tones = q.intervals.map((iv, i) => ({
+    role: q.roles[i],
+    name: noteName(rootIdx + iv, useFlat),
+    idx:  (rootIdx + iv + 12) % 12,
+    interval: iv
+  }));
+
+  return { display: rootStr + suf, rootStr, rootIdx, qualKey, tones, useFlat };
+}
+
+function getTargets(chord, mode) {
+  if (!chord) return [];
+  if (mode === 'root')     return [chord.tones[0]];
+  if (mode === 'third')    return [chord.tones[1]].filter(Boolean);
+  if (mode === 'guide')    return [chord.tones[1], chord.tones[3]].filter(Boolean);
+  if (mode === 'all')      return chord.tones; // all chord tones for fretboard map
+  if (mode === 'approach') return [chord.tones[1]].filter(Boolean); // 3rd is still the target
+  return [chord.tones[1]].filter(Boolean);
+}
+
+function voiceLeadHint(curNi, nxtNi) {
+  if (curNi == null || nxtNi == null) return '';
+  const diff = ((nxtNi - curNi) + 12) % 12;
+  if (diff === 0)  return '<span style="color:#22c55e;font-weight:700">● same note</span>';
+  if (diff === 1)  return '<span style="color:#86efac">↑ ½ step</span>';
+  if (diff === 11) return '<span style="color:#86efac">↓ ½ step</span>';
+  if (diff === 2)  return '<span style="color:#fbbf24">↑ whole</span>';
+  if (diff === 10) return '<span style="color:#fbbf24">↓ whole</span>';
+  return '';
+}
+
+// Fret positions
+const OPEN_STRINGS = [
+  { name:'Low E', idx:4  },
+  { name:'A',     idx:9  },
+  { name:'D',     idx:2  },
+  { name:'G',     idx:7  },
+  { name:'B',     idx:11 },
+  { name:'Hi e',  idx:4  },
+];
+
+function getFretPositions(noteIdx) {
+  const positions = [];
+  OPEN_STRINGS.forEach(str => {
+    let fret = ((noteIdx - str.idx) % 12 + 12) % 12;
+    if (fret <= 12) positions.push({ str: str.name, fret });
+  });
+  return positions;
+}
+
+// ─────────────────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────────────────
+
+let chords = [];
+let isPlaying = false;
+let currentChordIdx = 0;
+let currentBeat = 0;   // 0-3 for beat dots
+let chordBeat = 0;     // 0..(beatsPerChord-1)
+let bpm = 100;
+let barsPerChord = 1;  // 0.5 = half bar, 1 = 1 bar, 2 = 2 bars, 4 = 4 bars
+let audioCtx = null;
+let targetNoteIdx = 0;
+
+function beatsPerChord() { return Math.max(1, Math.round(barsPerChord * 4)); }
+
+function getBPM()  { return parseInt(document.getElementById('bpmSlider').value) || 72; }
+function getMode() { return document.getElementById('targetMode').value; }
+
+// ─────────────────────────────────────────────────────────
+//  AUDIO — metronome + guitar note synthesis
+// ─────────────────────────────────────────────────────────
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function click(isOne) {
+  if (!audioCtx || !document.getElementById('togMetro').checked) return;
+  const osc  = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.frequency.value = isOne ? 1100 : 800;
+  gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + 0.06);
+}
+
+// Open string frequencies Hz: Low E, A, D, G, B, High e
+const OPEN_FREQ_HZ = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63];
+const OPEN_S_IDX   = [4, 9, 2, 7, 11, 4];
+
+function bestPosForNote(noteIdx, minF=3, maxF=9) {
+  const cands = [];
+  for (let s = 0; s < 6; s++) {
+    let f = ((noteIdx - OPEN_S_IDX[s]) % 12 + 12) % 12;
+    while (f <= 15) { if (f >= minF && f <= maxF) cands.push([s, f]); f += 12; }
+  }
+  if (!cands.length) {
+    for (let s = 0; s < 6; s++) {
+      cands.push([s, ((noteIdx - OPEN_S_IDX[s]) % 12 + 12) % 12]);
+    }
+  }
+  const upper = cands.filter(([s]) => s >= 3); // prefer G, B, e strings
+  return upper.length ? upper[0] : cands[0];
+}
+
+function playGuitarNote(noteIdx) {
+  if (!audioCtx || !document.getElementById('togNote').checked) return;
+  const [string, fret] = bestPosForNote(noteIdx);
+  const freq = OPEN_FREQ_HZ[string] * Math.pow(2, fret / 12);
+  const now  = audioCtx.currentTime;
+  const harmonics = [
+    {mult:1.0, amp:0.50, decay:1.4},
+    {mult:2.0, amp:0.22, decay:0.8},
+    {mult:3.0, amp:0.10, decay:0.45},
+    {mult:4.0, amp:0.05, decay:0.25},
+  ];
+  const master = audioCtx.createGain();
+  master.connect(audioCtx.destination);
+  master.gain.setValueAtTime(0.8, now);
+  for (const h of harmonics) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = freq * h.mult;
+    o.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(h.amp, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(h.amp * 0.18, now + h.decay * 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + h.decay);
+    o.start(now); o.stop(now + h.decay + 0.05);
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+//  FRETBOARD CANVAS
+// ─────────────────────────────────────────────────────────
+
+const FB_LEFT=32,FB_TOP=16,FB_FW=35,FB_SG=19,FB_FRETS=12;
+const FB_MARKERS=new Set([3,5,7,9,12]);
+const FB_STR_LABELS=['E','A','D','G','B','e'];
+
+function allPos(ni,minF=0,maxF=12){
+  const p=[];
+  for(let s=0;s<6;s++){
+    let f=((ni-OPEN_S_IDX[s])%12+12)%12;
+    while(f<=15){if(f>=minF&&f<=maxF)p.push([s,f]);f+=12;}
+  }
+  return p;
+}
+
+function drawFretboard(cur,nxt){
+  const canvas=document.getElementById('fbCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0d1526';ctx.fillRect(0,0,W,H);
+
+  // Nut
+  ctx.fillStyle='#c8a86b';ctx.fillRect(FB_LEFT,FB_TOP-5,5,FB_SG*5+10);
+
+  // Fret wires
+  ctx.strokeStyle='#374151';ctx.lineWidth=1;
+  for(let f=1;f<=FB_FRETS;f++){
+    const x=FB_LEFT+5+f*FB_FW;
+    ctx.beginPath();ctx.moveTo(x,FB_TOP-4);ctx.lineTo(x,FB_TOP+FB_SG*5+4);ctx.stroke();
+  }
+
+  // Fret position markers (inlays)
+  ctx.fillStyle='#2d3748';
+  for(const mf of FB_MARKERS){
+    if(mf>FB_FRETS)continue;
+    const x=FB_LEFT+5+mf*FB_FW-FB_FW/2;
+    const yMid=FB_TOP+FB_SG*2.5;
+    if(mf===12){
+      ctx.beginPath();ctx.arc(x,yMid-FB_SG,4,0,2*Math.PI);ctx.fill();
+      ctx.beginPath();ctx.arc(x,yMid+FB_SG,4,0,2*Math.PI);ctx.fill();
+    } else {
+      ctx.beginPath();ctx.arc(x,yMid,4,0,2*Math.PI);ctx.fill();
+    }
+  }
+
+  // Strings (thicker = lower)
+  const thk=[2.3,1.8,1.4,1.0,0.7,0.4];
+  for(let s=0;s<6;s++){
+    const y=FB_TOP+s*FB_SG;
+    ctx.strokeStyle=`rgba(210,195,155,${0.45+s*0.07})`;
+    ctx.lineWidth=thk[s];
+    ctx.beginPath();ctx.moveTo(FB_LEFT,y);ctx.lineTo(FB_LEFT+5+FB_FRETS*FB_FW,y);ctx.stroke();
+  }
+
+  // String labels
+  ctx.fillStyle='#9ca3af';ctx.font='bold 10px sans-serif';ctx.textAlign='right';
+  for(let s=0;s<6;s++) ctx.fillText(FB_STR_LABELS[s],FB_LEFT-4,FB_TOP+s*FB_SG+3);
+
+  // Fret number labels
+  ctx.fillStyle='#6b7280';ctx.font='9px sans-serif';ctx.textAlign='center';
+  for(let f=0;f<=FB_FRETS;f++){
+    if(f===0||f%3===0){
+      const x=f===0?FB_LEFT+2:FB_LEFT+5+f*FB_FW-FB_FW/2;
+      ctx.fillText(f,x,H-2);
+    }
+  }
+
+  function dotX(fret){return fret===0?FB_LEFT+2:FB_LEFT+5+fret*FB_FW-FB_FW/2;}
+  function dotY(str){return FB_TOP+str*FB_SG;}
+
+  // All positions for current note (dim halos)
+  if(cur){
+    ctx.fillStyle='rgba(239,68,68,0.13)';
+    for(const[s,f]of allPos(cur.ni,0,FB_FRETS)){
+      ctx.beginPath();ctx.arc(dotX(f),dotY(s),8,0,2*Math.PI);ctx.fill();
+    }
+  }
+
+  // Next note (orange outline — next chord's target)
+  if(nxt){
+    ctx.strokeStyle='rgba(249,115,22,0.7)';ctx.lineWidth=2;
+    ctx.fillStyle='rgba(249,115,22,0.25)';
+    ctx.beginPath();ctx.arc(dotX(nxt.fret),dotY(nxt.string),8,0,2*Math.PI);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='bold 7px sans-serif';ctx.textAlign='center';
+    ctx.fillText(nxt.name,dotX(nxt.fret),dotY(nxt.string)+2.5);
+  }
+
+  // Current note (big red dot + glow ring)
+  if(cur){
+    const x=dotX(cur.fret),y=dotY(cur.string);
+    ctx.fillStyle='#ef4444';
+    ctx.beginPath();ctx.arc(x,y,10,0,2*Math.PI);ctx.fill();
+    ctx.strokeStyle='rgba(255,200,200,0.6)';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(x,y,14,0,2*Math.PI);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+    ctx.fillText(cur.name,x,y+3);
+  }
+
+  // Nut label
+  ctx.fillStyle='#6b7280';ctx.font='7px sans-serif';ctx.textAlign='center';
+  ctx.fillText('nut',FB_LEFT+2,H-2);
+}
+
+function clearFretboard(){
+  const canvas=document.getElementById('fbCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#0d1526';ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+// Draw all chord tones simultaneously — for "All chord tones" and "Approach" modes
+function drawFretboardMulti(chordObj, approachNi) {
+  const canvas=document.getElementById('fbCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0d1526';ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='#c8a86b';ctx.fillRect(FB_LEFT,FB_TOP-5,5,FB_SG*5+10);
+  ctx.strokeStyle='#374151';ctx.lineWidth=1;
+  for(let f=1;f<=FB_FRETS;f++){const x=FB_LEFT+5+f*FB_FW;ctx.beginPath();ctx.moveTo(x,FB_TOP-4);ctx.lineTo(x,FB_TOP+FB_SG*5+4);ctx.stroke();}
+  ctx.fillStyle='#2d3748';
+  for(const mf of FB_MARKERS){if(mf>FB_FRETS)continue;const x=FB_LEFT+5+mf*FB_FW-FB_FW/2;const yMid=FB_TOP+FB_SG*2.5;if(mf===12){ctx.beginPath();ctx.arc(x,yMid-FB_SG,4,0,2*Math.PI);ctx.fill();ctx.beginPath();ctx.arc(x,yMid+FB_SG,4,0,2*Math.PI);ctx.fill();}else{ctx.beginPath();ctx.arc(x,yMid,4,0,2*Math.PI);ctx.fill();}}
+  const thk=[2.3,1.8,1.4,1.0,0.7,0.4];
+  for(let s=0;s<6;s++){const y=FB_TOP+s*FB_SG;ctx.strokeStyle=`rgba(210,195,155,${0.45+s*0.07})`;ctx.lineWidth=thk[s];ctx.beginPath();ctx.moveTo(FB_LEFT,y);ctx.lineTo(FB_LEFT+5+FB_FRETS*FB_FW,y);ctx.stroke();}
+  ctx.fillStyle='#9ca3af';ctx.font='bold 10px sans-serif';ctx.textAlign='right';
+  for(let s=0;s<6;s++) ctx.fillText(FB_STR_LABELS[s],FB_LEFT-4,FB_TOP+s*FB_SG+3);
+  ctx.fillStyle='#6b7280';ctx.font='9px sans-serif';ctx.textAlign='center';
+  for(let f=0;f<=FB_FRETS;f++){if(f===0||f%3===0){const x=f===0?FB_LEFT+2:FB_LEFT+5+f*FB_FW-FB_FW/2;ctx.fillText(f,x,H-2);}}
+
+  function dotX(fret){return fret===0?FB_LEFT+2:FB_LEFT+5+fret*FB_FW-FB_FW/2;}
+  function dotY(str){return FB_TOP+str*FB_SG;}
+
+  const TONE_STYLE={
+    'Root': {fill:'rgba(156,163,175,0.45)',text:'#9ca3af',r:6},
+    '3rd':  {fill:'#ef4444',text:'#fff',r:11,glow:true},
+    '5th':  {fill:'rgba(234,179,8,0.7)',text:'#fff',r:7},
+    '7th':  {fill:'rgba(249,115,22,0.9)',text:'#fff',r:9},
+    'b5':   {fill:'rgba(168,85,247,0.7)',text:'#fff',r:7},
+  };
+
+  // Approach note (gray, drawn under)
+  if(approachNi!=null){
+    for(const[s,f]of allPos(approachNi,0,FB_FRETS)){
+      const x=dotX(f),y=dotY(s);
+      ctx.fillStyle='rgba(107,114,128,0.45)';
+      ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.fill();
+      ctx.strokeStyle='rgba(156,163,175,0.7)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);ctx.stroke();
+    }
+  }
+
+  // Chord tones (Root→7th order so 3rd paints last = on top)
+  const order=['Root','5th','7th','b5','3rd'];
+  const byRole={};
+  chordObj.tones.forEach(t=>{ byRole[t.role]=t; });
+  order.forEach(role=>{
+    const tone=byRole[role];
+    if(!tone)return;
+    const st=TONE_STYLE[role]||TONE_STYLE['Root'];
+    for(const[s,f]of allPos(tone.idx,0,FB_FRETS)){
+      const x=dotX(f),y=dotY(s);
+      if(st.glow){ctx.fillStyle='rgba(239,68,68,0.18)';ctx.beginPath();ctx.arc(x,y,st.r+5,0,2*Math.PI);ctx.fill();}
+      ctx.fillStyle=st.fill;ctx.beginPath();ctx.arc(x,y,st.r,0,2*Math.PI);ctx.fill();
+      ctx.fillStyle=st.text;ctx.font=`bold ${st.r>8?8:6}px sans-serif`;ctx.textAlign='center';
+      ctx.fillText(tone.name,x,y+(st.r>8?3:2));
+    }
+  });
+  ctx.fillStyle='#6b7280';ctx.font='7px sans-serif';ctx.textAlign='center';
+  ctx.fillText('nut',FB_LEFT+2,H-2);
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDER PLAYING STATE
+// ─────────────────────────────────────────────────────────
+
+function renderPlaying() {
+  const chord = chords[currentChordIdx];
+  if (!chord) return;
+
+  const mode = getMode();
+  const targets = getTargets(chord, mode);
+  const t = targets.length ? targets[targetNoteIdx % Math.max(1,targets.length)] : null;
+
+  const card = document.getElementById('currentCard');
+  card.className = 'current-card active';
+
+  const bpc = beatsPerChord();
+  const progress = (chordBeat / bpc) * 100;
+  document.getElementById('progBar').style.width = progress + '%';
+
+  // Build card HTML based on mode
+  const beatLabel = bpc <= 2 ? `Beat ${chordBeat+1} of ${bpc}` : `Beat ${(chordBeat%4)+1}  ·  ${Math.floor(chordBeat/4)+1} of ${bpc/4} bar${bpc>4?'s':''}`;
+
+  if (mode === 'all') {
+    // All chord tones — show formula + fretboard map
+    const ROLE_COLOR={'Root':'#9ca3af','3rd':'#ef4444','5th':'#fbbf24','7th':'#fb923c','b5':'#a855f7'};
+    const formula = chord.tones.map(t2 =>
+      `<span style="color:${ROLE_COLOR[t2.role]||'#9ca3af'};font-weight:700">${t2.role}=${t2.name}</span>`
+    ).join('<span style="color:#374151">  ·  </span>');
+    card.innerHTML = `
+      <div class="current-bar">${beatLabel}</div>
+      <div class="current-chord-name">${chord.display}</div>
+      <div style="margin:6px 0;font-size:.82rem;letter-spacing:.04em">${formula}</div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:4px">RED=3rd · GOLD=5th · ORANGE=7th · GRAY=Root</div>`;
+    drawFretboardMulti(chord, null);
+
+  } else if (mode === 'approach') {
+    // Approach note mode: half-step below the 3rd
+    const third = chord.tones[1];
+    if (third) {
+      const aIdx = (third.idx - 1 + 12) % 12;
+      const aName = noteName(aIdx, chord.useFlat);
+      card.innerHTML = `
+        <div class="current-bar">${beatLabel}</div>
+        <div class="current-chord-name">${chord.display}</div>
+        <div class="current-mode-label">— APPROACH → 3RD (half step below)</div>
+        <div style="display:flex;align-items:center;gap:16px;justify-content:center;margin:10px 0">
+          <div style="text-align:center">
+            <div style="font-size:3.2rem;font-weight:900;color:#6b7280;line-height:1">${aName}</div>
+            <div style="font-size:.72rem;color:#6b7280;margin-top:2px">approach</div>
+          </div>
+          <div style="font-size:2.2rem;color:#9ca3af">→</div>
+          <div style="text-align:center">
+            <div style="font-size:3.8rem;font-weight:900;color:var(--red);line-height:1;text-shadow:0 0 20px rgba(239,68,68,.5)">${third.name}</div>
+            <div style="font-size:.72rem;color:#fca5a5;margin-top:2px">3rd — land here</div>
+          </div>
+        </div>`;
+      drawFretboardMulti(chord, aIdx);
+    }
+
+  } else {
+    // Original single-target display (third / guide / root)
+    let posHTML = '';
+    if (t) {
+      const positions = getFretPositions(t.idx);
+      posHTML = positions.map(p =>
+        `<div class="pos-chip"><span class="str">${p.str}</span><span class="fr">${p.fret === 0 ? 'Open' : p.fret}</span></div>`
+      ).join('');
+    }
+    const modeLabel = {
+      third: '— 3rd of chord (RED = target)',
+      guide: '— Guide tone (3rd + 7th)',
+      root:  '— Root note'
+    }[mode] || '';
+
+    card.innerHTML = `
+      <div class="current-bar">${beatLabel}</div>
+      <div class="current-chord-name">${chord.display}</div>
+      <div class="current-mode-label">${modeLabel}</div>
+      ${t ? `<div class="target-note">${t.name}</div><div class="target-role">${t.role}</div>` : '<div class="no-target">No target</div>'}
+      ${posHTML ? `<div class="positions">${posHTML}</div>` : ''}`;
+
+    if (t) {
+      const [curS, curF] = bestPosForNote(t.idx);
+      const curObj = { ni: t.idx, name: t.name, string: curS, fret: curF };
+      const nextChordFB = chords[(currentChordIdx + 1) % chords.length];
+      const nextTFB = getTargets(nextChordFB, mode)[0];
+      let nxtObj = null;
+      if (nextTFB) { const [nS, nF] = bestPosForNote(nextTFB.idx); nxtObj = { ni: nextTFB.idx, name: nextTFB.name, string: nS, fret: nF }; }
+      drawFretboard(curObj, nxtObj);
+    } else {
+      clearFretboard();
+    }
+  }
+
+  // Next chord preview + voice leading hint
+  const nextChord = chords[(currentChordIdx + 1) % chords.length];
+  const nextTargets = getTargets(nextChord, mode);
+  const nextT2 = nextTargets.length ? nextTargets[0] : null;
+  const vlHintStr = (t && nextT2 && mode !== 'all') ? '  ' + voiceLeadHint(t.idx, nextT2.idx) : '';
+  document.getElementById('nextPreview').innerHTML = nextChord
+    ? `Next → <strong>${nextChord.display}</strong>${nextT2 ? ` · <strong>${nextT2.name}</strong> (${nextT2.role})` : ''}${vlHintStr}`
+    : '';
+
+  // Beat dots
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('b' + i);
+    el.classList.toggle('on', currentBeat === i - 1);
+  }
+
+  // Chord strip highlight
+  document.querySelectorAll('.strip-chord').forEach((el, i) => {
+    el.classList.toggle('current', i === currentChordIdx);
+    el.classList.toggle('next-up', i === (currentChordIdx + 1) % chords.length && chords.length > 1);
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+//  TIMING LOOP — self-scheduling setTimeout so BPM slider
+//  takes effect immediately on the next beat (no restart)
+// ─────────────────────────────────────────────────────────
+
+let beatTimer = null;
+
+function tick() {
+  if (!isPlaying) return;
+  const bpc = beatsPerChord();
+  currentBeat = chordBeat % 4;
+  click(currentBeat === 0);
+
+  // Play guitar note on first beat of each chord
+  if (chordBeat === 0) {
+    const chord = chords[currentChordIdx];
+    if (chord) {
+      const mode = getMode();
+      const targets = getTargets(chord, mode);
+      const t = targets.length ? targets[targetNoteIdx % Math.max(1,targets.length)] : null;
+      if (t) playGuitarNote(t.idx);
+    }
+  }
+
+  renderPlaying();
+
+  chordBeat++;
+  if (chordBeat >= bpc) {
+    chordBeat = 0;
+    currentChordIdx = (currentChordIdx + 1) % chords.length;
+    targetNoteIdx++;
+  }
+
+  beatTimer = setTimeout(tick, (60 / getBPM()) * 1000);
+}
+
+function startLoop() {
+  if (beatTimer) { clearTimeout(beatTimer); beatTimer = null; }
+  chordBeat = 0;
+  tick();
+}
+
+function stopLoop() {
+  if (beatTimer) { clearTimeout(beatTimer); beatTimer = null; }
+  for (let i = 1; i <= 4; i++) document.getElementById('b' + i).classList.remove('on');
+  document.getElementById('progBar').style.width = '0%';
+}
+
+// ─────────────────────────────────────────────────────────
+//  BUILD CHORD STRIP
+// ─────────────────────────────────────────────────────────
+
+function buildStrip() {
+  const strip = document.getElementById('chordStrip');
+  const mode = getMode();
+  strip.innerHTML = chords.map((c, i) => {
+    const targets = getTargets(c, mode);
+    const tName = targets.length ? targets[0].name : '—';
+    return `<div class="strip-chord${i === 0 ? ' current' : ''}" data-idx="${i}">
+      ${c.display}
+      <div class="strip-note">${tName}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  PARSE INPUT
+// ─────────────────────────────────────────────────────────
+
+function parseInput() {
+  const raw = document.getElementById('progInput').value;
+  const tokens = raw.split(/[\s,]+/).filter(Boolean);
+  chords = tokens.map(parseChord).filter(Boolean);
+  buildStrip();
+}
+
+// ─────────────────────────────────────────────────────────
+//  EVENTS
+// ─────────────────────────────────────────────────────────
+
+document.getElementById('playBtn').addEventListener('click', function() {
+  initAudio();
+  if (isPlaying) {
+    // STOP
+    isPlaying = false;
+    stopLoop();
+    this.textContent = '▶ PLAY — START SOLOING';
+    this.className = 'play-btn stopped';
+    document.getElementById('currentCard').className = 'current-card';
+    document.getElementById('currentCard').innerHTML = `
+      <div class="idle-msg"><strong>Stopped.</strong>
+      Hit PLAY again when ready. Change the progression or BPM any time.</div>`;
+    document.getElementById('nextPreview').innerHTML = '&nbsp;';
+    clearFretboard();
+  } else {
+    // START
+    parseInput();
+    if (!chords.length) { alert('Enter a progression first.'); return; }
+    isPlaying = true;
+    currentChordIdx = 0;
+    currentBeat = 0;
+    chordBeat = 0;
+    targetNoteIdx = 0;
+    this.textContent = '⏹ STOP';
+    this.className = 'play-btn playing';
+    startLoop();
+  }
+});
+
+document.getElementById('bpmSlider').addEventListener('input', function() {
+  bpm = parseInt(this.value);
+  document.getElementById('bpmLabel').textContent = bpm;
+  // setTimeout loop picks up new BPM automatically on next beat — no restart needed
+});
+
+document.querySelectorAll('.bar-opt').forEach(el => {
+  el.addEventListener('click', function() {
+    document.querySelectorAll('.bar-opt').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    barsPerChord = parseFloat(this.dataset.bars);
+    chordBeat = 0;
+  });
+});
+
+document.getElementById('targetMode').addEventListener('change', function() {
+  targetNoteIdx = 0;
+  if (!isPlaying) buildStrip();
+});
+
+document.querySelectorAll('.pre-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.getElementById('progInput').value = this.dataset.prog;
+    if (!isPlaying) { parseInput(); }
+  });
+});
+
+document.getElementById('progInput').addEventListener('change', function() {
+  if (!isPlaying) parseInput();
+});
+
+// Init
+parseInput();
+clearFretboard();
+</script>
+</body>
+</html>

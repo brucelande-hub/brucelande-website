@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chord 3rd Highlighter — Solo Like a Pro</title>
+<style>
+  :root {
+    --red: #e53935;
+    --red-glow: rgba(229, 57, 53, 0.6);
+    --gold: #f9a825;
+    --blue: #1565c0;
+    --purple: #7b1fa2;
+    --green: #2e7d32;
+    --orange: #e65100;
+    --bg: #111827;
+    --card: #1f2937;
+    --card2: #111827;
+    --border: #374151;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 24px;
+  }
+
+  /* ── TIP BOX ─────────────────────────────────────── */
+  .tip-box {
+    background: #1e3a5f;
+    border: 1px solid #2563eb;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #bfdbfe;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .tip-box strong { color: #fff; }
+
+  /* ── CONTROLS ─────────────────────────────────────── */
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .controls label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .chord-input {
+    width: 100%;
+    background: #111827;
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 1.4rem;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s;
+  }
+  .chord-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .presets {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    background: #1f2937;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .preset-btn:hover {
+    background: #374151;
+    color: var(--text);
+    border-color: #6b7280;
+  }
+
+  /* ── PROGRESSION DISPLAY ─────────────────────────── */
+  .progression-wrap {
+    max-width: 1200px;
+    margin: 0 auto 32px;
+  }
+
+  .progression {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Arrow between cards */
+  .prog-arrow {
+    display: flex;
+    align-items: center;
+    color: #4b5563;
+    font-size: 1.6rem;
+    font-weight: 300;
+    align-self: center;
+    padding-bottom: 8px;
+  }
+
+  /* ── CHORD CARD ───────────────────────────────────── */
+  .chord-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    min-width: 148px;
+    max-width: 170px;
+    text-align: center;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .chord-card.quality-maj  { border-color: #2563eb; }
+  .chord-card.quality-min  { border-color: #7c3aed; }
+  .chord-card.quality-dom7 { border-color: #d97706; }
+  .chord-card.quality-maj7 { border-color: #059669; }
+  .chord-card.quality-min7 { border-color: #9333ea; }
+  .chord-card.quality-dim  { border-color: #6b7280; }
+  .chord-card.quality-aug  { border-color: #ec4899; }
+  .chord-card.quality-sus2,
+  .chord-card.quality-sus4 { border-color: #0891b2; }
+
+  .chord-name {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .chord-quality-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .badge-maj  { background: #1e3a8a; color: #93c5fd; }
+  .badge-min  { background: #4c1d95; color: #c4b5fd; }
+  .badge-dom7 { background: #78350f; color: #fcd34d; }
+  .badge-maj7 { background: #064e3b; color: #6ee7b7; }
+  .badge-min7 { background: #581c87; color: #d8b4fe; }
+  .badge-dim  { background: #1f2937; color: #9ca3af; }
+  .badge-aug  { background: #831843; color: #fbcfe8; }
+  .badge-sus2,
+  .badge-sus4 { background: #0c4a6e; color: #7dd3fc; }
+
+  /* ── CHORD TONES ──────────────────────────────────── */
+  .tone-list {
+    list-style: none;
+    text-align: left;
+  }
+
+  .tone-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+  }
+
+  .tone-role {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    width: 34px;
+    flex-shrink: 0;
+  }
+
+  .tone-note {
+    font-size: 1.3rem;
+    font-weight: 700;
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Root */
+  .row-root {
+    background: #1e3a5f;
+  }
+  .row-root .tone-note { color: #93c5fd; }
+
+  /* 3rd — THE STAR */
+  .row-third {
+    background: #450a0a;
+    border: 2px solid var(--red);
+    box-shadow: 0 0 14px var(--red-glow);
+    animation: throb 2s ease-in-out infinite;
+  }
+  .row-third .tone-role { color: #fca5a5; }
+  .row-third .tone-note {
+    font-size: 1.7rem;
+    color: #fca5a5;
+  }
+
+  @keyframes throb {
+    0%, 100% { box-shadow: 0 0 10px var(--red-glow); }
+    50%       { box-shadow: 0 0 24px rgba(229,57,53,0.85), 0 0 6px rgba(229,57,53,0.4) inset; }
+  }
+
+  .target-pill {
+    font-size: 0.6rem;
+    font-weight: 700;
+    background: var(--red);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* 5th */
+  .row-fifth {
+    background: #052e16;
+  }
+  .row-fifth .tone-note { color: #86efac; }
+
+  /* 7th */
+  .row-seventh {
+    background: #431407;
+  }
+  .row-seventh .tone-note { color: #fdba74; }
+
+  /* Character callout below card */
+  .third-character {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: #fca5a5;
+    background: rgba(229,57,53,0.1);
+    border-left: 3px solid var(--red);
+    border-radius: 0 6px 6px 0;
+    padding: 7px 9px;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .third-character strong { color: #fff; }
+
+  /* ── ERROR MSG ────────────────────────────────────── */
+  .parse-error {
+    background: #450a0a;
+    border: 1px solid var(--red);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #fca5a5;
+    font-size: 0.9rem;
+    margin: 0 auto 16px;
+    max-width: 600px;
+  }
+
+  /* ── FRETBOARD SECTION ────────────────────────────── */
+  .fretboard-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .fretboard-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .fretboard-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .note-fretboard {
+    margin-bottom: 28px;
+  }
+
+  .note-fretboard h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: #fca5a5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .note-label-big {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--red);
+    padding: 2px 12px;
+    border-radius: 8px;
+  }
+
+  .neck-wrap { overflow-x: auto; }
+
+  table.neck {
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 520px;
+  }
+
+  table.neck th, table.neck td {
+    border: 1px solid #374151;
+    text-align: center;
+    min-width: 36px;
+    height: 32px;
+    padding: 0 2px;
+  }
+
+  table.neck th {
+    background: #111827;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+
+  table.neck th.fret-marker { color: var(--gold); }
+
+  table.neck td.string-label {
+    background: #111827;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: right;
+    padding-right: 8px;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    border: none;
+  }
+
+  table.neck td.fret-empty {
+    background: #1f2937;
+    color: transparent;
+  }
+
+  table.neck td.fret-hit {
+    background: #450a0a;
+    color: #fca5a5;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 2px solid var(--red);
+    box-shadow: inset 0 0 8px rgba(229,57,53,0.3);
+  }
+
+  table.neck td.fret-open {
+    background: #1f2937;
+    color: #4b5563;
+  }
+
+  table.neck td.fret-open.hit-open {
+    background: #450a0a;
+    color: #fca5a5;
+    font-weight: 800;
+    border: 2px solid var(--red);
+  }
+
+  /* ── FOOTER TIP ──────────────────────────────────── */
+  .solo-tips {
+    max-width: 900px;
+    margin: 28px auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .solo-tips h2 {
+    font-size: 1rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .solo-tips ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .solo-tips li {
+    font-size: 0.92rem;
+    color: #d1d5db;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .solo-tips li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--red);
+  }
+
+  .solo-tips li strong { color: #fff; }
+
+  /* ── ACTIONS BAR ─────────────────────────── */
+  .actions {
+    max-width: 900px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .action-btn {
+    background: var(--gold);
+    color: #111827;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: transform 0.1s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(249,168,37,0.35);
+  }
+  .action-btn.secondary {
+    background: #1f2937;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+  }
+  .action-btn.secondary:hover {
+    background: #2a3441;
+    box-shadow: 0 6px 20px rgba(249,168,37,0.2);
+  }
+  .action-btn .icon { font-size: 1.15rem; }
+  .action-hint {
+    width: 100%;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+  }
+
+  /* ── PRINT-ONLY LEAD SHEET ─────────────────── */
+  .print-sheet { display: none; }
+
+  @media print {
+    body * { visibility: hidden; }
+    .print-sheet, .print-sheet * { visibility: visible; }
+    .print-sheet {
+      display: block !important;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      color: black;
+      padding: 0.5in;
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    .print-sheet h1 {
+      text-align: center;
+      color: #000;
+      font-size: 22pt;
+      margin-bottom: 4pt;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6pt;
+      letter-spacing: 0;
+    }
+    .print-sheet .ps-subtitle {
+      text-align: center;
+      font-style: italic;
+      margin-bottom: 20pt;
+      color: #444;
+      font-size: 12pt;
+      letter-spacing: 0.04em;
+    }
+    .print-sheet table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18pt;
+    }
+    .print-sheet th, .print-sheet td {
+      border: 1px solid #999;
+      padding: 10pt;
+      text-align: center;
+      font-size: 13pt;
+    }
+    .print-sheet th {
+      background: #eee;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10pt;
+      letter-spacing: 0.08em;
+    }
+    .print-sheet td.ps-chord {
+      font-size: 22pt;
+      font-weight: 800;
+    }
+    .print-sheet td.ps-target {
+      font-size: 22pt;
+      font-weight: 800;
+      color: #c00;
+    }
+    .print-sheet td.ps-quality { font-style: italic; color: #555; font-size: 10pt; }
+    .print-sheet .ps-tips {
+      border-top: 1px solid #999;
+      padding-top: 12pt;
+      font-size: 10.5pt;
+      line-height: 1.6;
+    }
+    .print-sheet .ps-tips strong { color: #c00; }
+    .print-sheet .ps-footer {
+      margin-top: 18pt;
+      font-size: 9pt;
+      color: #888;
+      text-align: center;
+      border-top: 1px solid #ccc;
+      padding-top: 8pt;
+    }
+  }
+</style>
+</head>
+<body>
+<div style="background:#1b1b1b;color:#f3e6c8;font:15px/1.4 Arial,sans-serif;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;position:relative;z-index:9999">
+<span><b>The Free Guitar Academy Toolbox</b> &middot; free from Bruce Lande, 60 years on guitar</span>
+<span><a href="index.html" style="color:#f3c36b">All tools</a> &middot; <a href="https://www.patreon.com/BLGuitarTABS/membership" style="color:#f3c36b">Free TABs on Patreon</a> &middot; <a href="https://www.youtube.com/@BruceLande" style="color:#f3c36b">YouTube lessons</a></span></div>
+
+
+<h1>Chord 3rd Highlighter</h1>
+<p class="subtitle">Target the 3rd of each chord — not the root — when soloing</p>
+
+<div class="tip-box">
+  <strong>Why the 3rd?</strong> The 3rd is what makes a chord sound major (bright) or minor (dark). When you land on the <strong>3rd instead of the root</strong>, your solo outlines the harmony and tells the listener exactly which chord you're on. The root is safe. The 3rd is musical.
+</div>
+
+<div class="controls">
+  <label for="chordInput">Your Progression — type chord names, space separated</label>
+  <input type="text" id="chordInput" class="chord-input"
+    value="A  E  F#m  G  D  Dm"
+    placeholder="e.g.  G  C  D  Em  or  Am  F  C  G" />
+  <p class="hint">Supports: major (G), minor (Gm), dom7 (G7), min7 (Gm7), maj7 (Gmaj7), dim (Gdim), aug (Gaug), sus2, sus4 &nbsp;·&nbsp; Sharps: F#m · Flats: Bb, Eb</p>
+  <div class="presets">
+    <span style="font-size:0.8rem;color:var(--muted);align-self:center;margin-right:4px">Quick load:</span>
+    <button class="preset-btn" data-prog="G  C  D">G C D (3-chord)</button>
+    <button class="preset-btn" data-prog="G  C  D  Em">G C D Em (pop)</button>
+    <button class="preset-btn" data-prog="A  E  F#m  G  D  Dm">A E F#m G D Dm</button>
+    <button class="preset-btn" data-prog="E  A  B7">E A B7 (blues)</button>
+    <button class="preset-btn" data-prog="Am  F  C  G">Am F C G</button>
+    <button class="preset-btn" data-prog="Dm  Am  Bb  C">Dm Am Bb C</button>
+    <button class="preset-btn" data-prog="A7  D7  E7">A7 D7 E7 (12-bar)</button>
+    <button class="preset-btn" data-prog="Dm7  G7  Cmaj7">ii-V-I jazz</button>
+  </div>
+</div>
+
+<div class="actions">
+  <button id="btnExportXml" class="action-btn">
+    <span class="icon">&#127932;</span> Export to Guitar Pro (MusicXML)
+  </button>
+  <button id="btnPrint" class="action-btn secondary">
+    <span class="icon">&#128424;</span> Print Lead Sheet
+  </button>
+  <div class="action-hint">
+    <strong style="color:#fff">MusicXML</strong> opens in Guitar Pro 8 — gives you tempo, loop, slow-down, backing track.
+    <strong style="color:#fff">Print</strong> is a clean handout for your music stand.
+  </div>
+</div>
+
+<div id="printSheet" class="print-sheet"></div>
+
+<div id="errorMsg" class="parse-error" style="display:none"></div>
+
+<div class="progression-wrap">
+  <div id="progression" class="progression"></div>
+</div>
+
+<div class="fretboard-section">
+  <div class="fretboard-title">3rd Positions on the Guitar Neck</div>
+  <div class="fretboard-sub">Every fret where the 3rd of each chord appears (standard tuning, frets 0–12)</div>
+  <div id="fretboards"></div>
+</div>
+
+<div class="solo-tips">
+  <h2>Soloing with the 3rd — Technique Tips</h2>
+  <ul>
+    <li><strong>Land on it at the chord change.</strong> As soon as the chord switches, resolve your phrase onto the 3rd of the new chord. Even one note change transforms a scale run into a statement.</li>
+    <li><strong>Approach from a half-step.</strong> Slide into the 3rd from one fret below or above. That chromatic crunch and release is the sound of jazz and blues phrasing.</li>
+    <li><strong>Hold it and vibrato.</strong> Found the 3rd? Sit on it. Let it ring. Add vibrato. That note IS the chord — the audience hears it as resolution.</li>
+    <li><strong>Major vs minor 3rd contrast.</strong> When the progression moves from a major chord to the minor (e.g. D → Dm), your target note changes by just one fret — F# → F. That half-step move is emotional. Make it intentional.</li>
+    <li><strong>The 3rd telegraphs the quality.</strong> No other chord tone does this. Root and 5th are neutral — the 3rd declares major or minor instantly. Own it.</li>
+  </ul>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  MUSIC THEORY ENGINE
+// ─────────────────────────────────────────────────────────
+
+const NOTE_IDX = {
+  'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,
+  'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,
+  'A':9,'A#':10,'Bb':10,'B':11
+};
+
+const SHARP_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_NAMES  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+
+function noteName(idx, useFlat) {
+  return useFlat ? FLAT_NAMES[((idx % 12) + 12) % 12] : SHARP_NAMES[((idx % 12) + 12) % 12];
+}
+
+// Chord quality definitions: intervals from root in semitones
+// [root, 3rd, 5th, optional 7th]
+const QUALITIES = {
+  maj:  { label: 'Major',       intervals: [0, 4, 7],     roles: ['Root','3rd','5th'] },
+  min:  { label: 'Minor',       intervals: [0, 3, 7],     roles: ['Root','3rd','5th'] },
+  dom7: { label: 'Dom 7',       intervals: [0, 4, 7, 10], roles: ['Root','3rd','5th','7th'] },
+  maj7: { label: 'Major 7',     intervals: [0, 4, 7, 11], roles: ['Root','3rd','5th','7th'] },
+  min7: { label: 'Minor 7',     intervals: [0, 3, 7, 10], roles: ['Root','3rd','5th','7th'] },
+  dim:  { label: 'Diminished',  intervals: [0, 3, 6],     roles: ['Root','3rd','5th'] },
+  aug:  { label: 'Augmented',   intervals: [0, 4, 8],     roles: ['Root','3rd','5th'] },
+  sus2: { label: 'Sus 2',       intervals: [0, 2, 7],     roles: ['Root','2nd','5th'] },
+  sus4: { label: 'Sus 4',       intervals: [0, 5, 7],     roles: ['Root','4th','5th'] },
+};
+
+function parseChord(raw) {
+  const s = raw.trim();
+  if (!s) return null;
+
+  // Root: letter + optional # or b
+  const rootMatch = s.match(/^([A-G][#b]?)/);
+  if (!rootMatch) return null;
+
+  const rootStr = rootMatch[1];
+  const rootIdx = NOTE_IDX[rootStr];
+  if (rootIdx === undefined) return null;
+
+  const rest = s.slice(rootMatch[0].length);
+  const useFlat = rootStr.includes('b') || ['F','Bb','Eb','Ab','Db','Gb'].includes(rootStr);
+
+  // Determine quality from suffix
+  let qualKey = 'maj';
+  let displaySuffix = '';
+
+  const rl = rest.toLowerCase();
+  if      (/^maj7/.test(rl))          { qualKey = 'maj7'; displaySuffix = 'maj7'; }
+  else if (/^m7/.test(rl))            { qualKey = 'min7'; displaySuffix = 'm7'; }
+  else if (/^min7/.test(rl))          { qualKey = 'min7'; displaySuffix = 'm7'; }
+  else if (/^m(in)?$/.test(rl))       { qualKey = 'min';  displaySuffix = 'm'; }
+  else if (/^7$/.test(rl))            { qualKey = 'dom7'; displaySuffix = '7'; }
+  else if (/^dim|^°|^o$/.test(rl))   { qualKey = 'dim';  displaySuffix = '°'; }
+  else if (/^aug|^\+$/.test(rl))      { qualKey = 'aug';  displaySuffix = '+'; }
+  else if (/^sus2$/.test(rl))         { qualKey = 'sus2'; displaySuffix = 'sus2'; }
+  else if (/^sus4$|^sus$/.test(rl))   { qualKey = 'sus4'; displaySuffix = 'sus4'; }
+  else if (rest === '')                { qualKey = 'maj';  displaySuffix = ''; }
+  // allow unknown suffixes to fall through as major with a note
+
+  const q = QUALITIES[qualKey];
+  const tones = q.intervals.map((interval, i) => ({
+    role:     q.roles[i],
+    name:     noteName(rootIdx + interval, useFlat),
+    idx:      (rootIdx + interval + 12) % 12,
+    interval,
+  }));
+
+  // The 3rd — index 1 in tones array
+  const thirdTone     = tones[1];
+  const isMinorThird  = q.intervals[1] !== undefined && q.intervals[1] < 4;
+  const isSus         = qualKey === 'sus2' || qualKey === 'sus4';
+
+  return {
+    display:      rootStr + displaySuffix,
+    rootStr,
+    rootIdx,
+    qualKey,
+    qualLabel:    q.label,
+    tones,
+    thirdTone,
+    isMinorThird,
+    isSus,
+  };
+}
+
+function parseProgression(input) {
+  // Split on whitespace and/or commas
+  const tokens = input.split(/[\s,]+/).filter(Boolean);
+  const chords  = tokens.map(parseChord).filter(Boolean);
+  const errors  = tokens.filter(t => !parseChord(t));
+  return { chords, errors };
+}
+
+// ─────────────────────────────────────────────────────────
+//  GUITAR NECK — fret positions
+// ─────────────────────────────────────────────────────────
+
+// Standard tuning open string note indices (EADGBE low→high)
+const OPEN_STRINGS = [
+  { name: 'Low E',  idx: 4  },
+  { name: 'A',      idx: 9  },
+  { name: 'D',      idx: 2  },
+  { name: 'G',      idx: 7  },
+  { name: 'B',      idx: 11 },
+  { name: 'High e', idx: 4  },
+];
+
+const MAX_FRET = 12;
+const FRET_MARKERS = new Set([3, 5, 7, 9, 12]);
+
+function getFretPositions(noteIdx) {
+  const positions = new Set();
+  OPEN_STRINGS.forEach((str, s) => {
+    let fret = ((noteIdx - str.idx) % 12 + 12) % 12;
+    while (fret <= MAX_FRET) {
+      positions.add(`${s},${fret}`);
+      fret += 12;
+    }
+  });
+  return positions;
+}
+
+// ─────────────────────────────────────────────────────────
+//  RENDERING
+// ─────────────────────────────────────────────────────────
+
+function renderCard(chord) {
+  const roleClass = {
+    'Root':  'row-root',
+    'Rd':    'row-root',
+    '2nd':   'row-fifth',
+    '3rd':   'row-third',
+    '4th':   'row-fifth',
+    '5th':   'row-fifth',
+    '7th':   'row-seventh',
+  };
+
+  const tonesHTML = chord.tones.map((t, i) => {
+    const isThird = i === 1;
+    const rc      = roleClass[t.role] || 'row-root';
+    return `
+      <li class="tone-row ${rc}">
+        <span class="tone-role">${t.role}</span>
+        <span class="tone-note">${t.name}</span>
+        ${isThird ? '<span class="target-pill">Target</span>' : ''}
+      </li>`;
+  }).join('');
+
+  let thirdMsg = '';
+  if (chord.isSus) {
+    thirdMsg = `<strong>No 3rd</strong> in a sus chord — the suspended note creates tension. Resolve to the root or leading tone.`;
+  } else if (chord.isMinorThird) {
+    thirdMsg = `<strong>${chord.thirdTone.name}</strong> — minor 3rd. Dark, emotional, bluesy. That note IS the minor quality.`;
+  } else {
+    thirdMsg = `<strong>${chord.thirdTone.name}</strong> — major 3rd. Bright, confident, resolved. Land here and smile.`;
+  }
+
+  return `
+    <div class="chord-card quality-${chord.qualKey}">
+      <div class="chord-name">${chord.display}</div>
+      <div class="chord-quality-badge badge-${chord.qualKey}">${chord.qualLabel}</div>
+      <ul class="tone-list">${tonesHTML}</ul>
+      <div class="third-character">${thirdMsg}</div>
+    </div>`;
+}
+
+function renderFretboard(chord) {
+  if (chord.isSus || !chord.thirdTone) return '';
+
+  const noteIdx  = chord.thirdTone.idx;
+  const noteName = chord.thirdTone.name;
+  const positions = getFretPositions(noteIdx);
+
+  // Header row: string label column + fret numbers
+  let html = `
+    <div class="note-fretboard">
+      <h3>
+        <span class="note-label-big">${noteName}</span>
+        — 3rd of <strong>${chord.display}</strong>
+      </h3>
+      <div class="neck-wrap">
+        <table class="neck">
+          <thead>
+            <tr>
+              <th style="border:none;background:transparent">String</th>
+              <th>Open</th>`;
+
+  for (let f = 1; f <= MAX_FRET; f++) {
+    const cls = FRET_MARKERS.has(f) ? 'fret-marker' : '';
+    html += `<th class="${cls}">${f}${f === 12 ? '<br>●' : ''}</th>`;
+  }
+
+  html += `</tr></thead><tbody>`;
+
+  for (let s = 0; s < OPEN_STRINGS.length; s++) {
+    html += `<tr><td class="string-label">${OPEN_STRINGS[s].name}</td>`;
+
+    // Open string cell
+    const openHit = positions.has(`${s},0`);
+    html += `<td class="${openHit ? 'fret-hit' : 'fret-empty'}">${openHit ? noteName : ''}</td>`;
+
+    for (let f = 1; f <= MAX_FRET; f++) {
+      const hit = positions.has(`${s},${f}`);
+      html += `<td class="${hit ? 'fret-hit' : 'fret-empty'}">${hit ? noteName : ''}</td>`;
+    }
+    html += `</tr>`;
+  }
+
+  html += `</tbody></table></div></div>`;
+  return html;
+}
+
+// ─────────────────────────────────────────────────────────
+//  MAIN UPDATE
+// ─────────────────────────────────────────────────────────
+
+function update() {
+  const raw   = document.getElementById('chordInput').value;
+  const { chords, errors } = parseProgression(raw);
+
+  const errEl = document.getElementById('errorMsg');
+  if (errors.length) {
+    errEl.style.display = '';
+    errEl.textContent = `Couldn't parse: ${errors.join(', ')} — check spelling or try removing those chords`;
+  } else {
+    errEl.style.display = 'none';
+  }
+
+  // Chord cards with arrows between
+  const progEl = document.getElementById('progression');
+  if (!chords.length) {
+    progEl.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px">Type a progression above</p>';
+  } else {
+    let html = '';
+    chords.forEach((c, i) => {
+      html += renderCard(c);
+      if (i < chords.length - 1) html += '<div class="prog-arrow">›</div>';
+    });
+    progEl.innerHTML = html;
+  }
+
+  // Fretboards — deduplicated by note index
+  const seen = new Set();
+  const fbEl = document.getElementById('fretboards');
+  fbEl.innerHTML = chords
+    .filter(c => {
+      if (!c.thirdTone || seen.has(c.thirdTone.idx)) return false;
+      seen.add(c.thirdTone.idx);
+      return true;
+    })
+    .map(renderFretboard)
+    .join('');
+}
+
+// ─────────────────────────────────────────────────────────
+//  EVENTS
+// ─────────────────────────────────────────────────────────
+
+document.getElementById('chordInput').addEventListener('input', update);
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('chordInput').value = btn.dataset.prog;
+    update();
+  });
+});
+
+// ─────────────────────────────────────────────────────────
+//  EXPORT — MusicXML for Guitar Pro
+// ─────────────────────────────────────────────────────────
+
+const KIND_MAP = {
+  maj:  'major',
+  min:  'minor',
+  dom7: 'dominant',
+  maj7: 'major-seventh',
+  min7: 'minor-seventh',
+  dim:  'diminished',
+  aug:  'augmented',
+  sus2: 'suspended-second',
+  sus4: 'suspended-fourth',
+};
+
+// Strings numbered MusicXML-style: 1=high e, 2=B, 3=G, 4=D, 5=A, 6=low E
+// Priority: B → G → D → high e → A → low E
+// (the melodic middle of the neck where target practice lives)
+const STRING_PRIORITY = [
+  { num: 2, openMidi: 59, label: 'B' },
+  { num: 3, openMidi: 55, label: 'G' },
+  { num: 4, openMidi: 50, label: 'D' },
+  { num: 1, openMidi: 64, label: 'high e' },
+  { num: 5, openMidi: 45, label: 'A' },
+  { num: 6, openMidi: 40, label: 'low E' },
+];
+
+function pickTargetPosition(noteIdx) {
+  // Pass 1: frets 0-7 (open position friendly)
+  for (const s of STRING_PRIORITY) {
+    for (let fret = 0; fret <= 7; fret++) {
+      if ((s.openMidi + fret) % 12 === noteIdx) {
+        return { string: s.num, fret, midi: s.openMidi + fret, stringLabel: s.label };
+      }
+    }
+  }
+  // Pass 2: up to fret 12 fallback
+  for (const s of STRING_PRIORITY) {
+    for (let fret = 0; fret <= 12; fret++) {
+      if ((s.openMidi + fret) % 12 === noteIdx) {
+        return { string: s.num, fret, midi: s.openMidi + fret, stringLabel: s.label };
+      }
+    }
+  }
+  return null;
+}
+
+const SHARP_PITCH = [
+  {step:'C',alter:0},{step:'C',alter:1},{step:'D',alter:0},{step:'D',alter:1},
+  {step:'E',alter:0},{step:'F',alter:0},{step:'F',alter:1},{step:'G',alter:0},
+  {step:'G',alter:1},{step:'A',alter:0},{step:'A',alter:1},{step:'B',alter:0},
+];
+const FLAT_PITCH = [
+  {step:'C',alter:0},{step:'D',alter:-1},{step:'D',alter:0},{step:'E',alter:-1},
+  {step:'E',alter:0},{step:'F',alter:0},{step:'G',alter:-1},{step:'G',alter:0},
+  {step:'A',alter:-1},{step:'A',alter:0},{step:'B',alter:-1},{step:'B',alter:0},
+];
+
+function midiToPitch(midi, preferFlat) {
+  const c = midi % 12;
+  const octave = Math.floor(midi / 12) - 1;
+  const { step, alter } = (preferFlat ? FLAT_PITCH : SHARP_PITCH)[c];
+  return { step, alter, octave };
+}
+
+function rootToStepAlter(rootStr) {
+  const step = rootStr[0];
+  let alter = 0;
+  if (rootStr.includes('#')) alter = 1;
+  else if (rootStr.includes('b')) alter = -1;
+  return { step, alter };
+}
+
+const FLAT_ROOTS = new Set(['F','Bb','Eb','Ab','Db','Gb']);
+function chordPrefersFlat(chord) {
+  return chord.rootStr.includes('b') || FLAT_ROOTS.has(chord.rootStr);
+}
+
+function escapeXml(s) {
+  return String(s).replace(/[<>&'"]/g, c => ({
+    '<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'
+  }[c]));
+}
+
+// ─── Chord shape library (open-position voicings) ───
+// Each array: [string 6 / low E, 5/A, 4/D, 3/G, 2/B, 1/high e]
+// null = muted (X), 0 = open, integer = fret number
+const CHORD_FRAMES = {
+  // Major
+  'A':     [null, 0, 2, 2, 2, 0],
+  'B':     [null, 2, 4, 4, 4, 2],
+  'C':     [null, 3, 2, 0, 1, 0],
+  'D':     [null, null, 0, 2, 3, 2],
+  'E':     [0, 2, 2, 1, 0, 0],
+  'F':     [1, 3, 3, 2, 1, 1],
+  'G':     [3, 2, 0, 0, 0, 3],
+  'F#':    [2, 4, 4, 3, 2, 2],
+  'Bb':    [null, 1, 3, 3, 3, 1],
+  'Eb':    [null, null, 1, 3, 4, 3],
+  'Ab':    [4, 6, 6, 5, 4, 4],
+  'Db':    [null, 4, 6, 6, 6, 4],
+  // Minor
+  'Am':    [null, 0, 2, 2, 1, 0],
+  'Bm':    [null, 2, 4, 4, 3, 2],
+  'Cm':    [null, 3, 5, 5, 4, 3],
+  'Dm':    [null, null, 0, 2, 3, 1],
+  'Em':    [0, 2, 2, 0, 0, 0],
+  'Fm':    [1, 3, 3, 1, 1, 1],
+  'Gm':    [3, 5, 5, 3, 3, 3],
+  'F#m':   [2, 4, 4, 2, 2, 2],
+  'Bbm':   [null, 1, 3, 3, 2, 1],
+  // Dominant 7
+  'A7':    [null, 0, 2, 0, 2, 0],
+  'B7':    [null, 2, 1, 2, 0, 2],
+  'C7':    [null, 3, 2, 3, 1, 0],
+  'D7':    [null, null, 0, 2, 1, 2],
+  'E7':    [0, 2, 0, 1, 0, 0],
+  'F7':    [1, 3, 1, 2, 1, 1],
+  'G7':    [3, 2, 0, 0, 0, 1],
+  'F#7':   [2, 4, 2, 3, 2, 2],
+  'Bb7':   [null, 1, 3, 1, 3, 1],
+  // Major 7
+  'Amaj7': [null, 0, 2, 1, 2, 0],
+  'Cmaj7': [null, 3, 2, 0, 0, 0],
+  'Dmaj7': [null, null, 0, 2, 2, 2],
+  'Emaj7': [0, 2, 1, 1, 0, 0],
+  'Fmaj7': [null, null, 3, 2, 1, 0],
+  'Gmaj7': [3, 2, 0, 0, 0, 2],
+  'F#maj7':[2, 4, 3, 3, 2, 2],
+  // Minor 7
+  'Am7':   [null, 0, 2, 0, 1, 0],
+  'Bm7':   [null, 2, 0, 2, 0, 2],
+  'Cm7':   [null, 3, 5, 3, 4, 3],
+  'Dm7':   [null, null, 0, 2, 1, 1],
+  'Em7':   [0, 2, 0, 0, 0, 0],
+  'Fm7':   [1, 3, 1, 1, 1, 1],
+  'Gm7':   [3, 5, 3, 3, 3, 3],
+  'F#m7':  [2, 4, 2, 2, 2, 2],
+};
+
+function buildFrameXml(displayName) {
+  const shape = CHORD_FRAMES[displayName];
+  if (!shape) return '';
+  const played = shape.filter(f => f !== null && f > 0);
+  const maxFret = played.length ? Math.max(...played) : 1;
+  const minFret = played.length ? Math.min(...played) : 1;
+  const firstFret = minFret > 4 ? minFret : 1;
+  const frameFrets = Math.max(4, maxFret - firstFret + 1);
+  const noteEls = shape.map((f, i) => {
+    if (f === null) return '';
+    const mxString = 6 - i; // array idx 0 = low E = MusicXML string 6
+    return `<frame-note><string>${mxString}</string><fret>${f}</fret></frame-note>`;
+  }).filter(Boolean).join('');
+  const firstFretEl = firstFret > 1 ? `<first-fret>${firstFret}</first-fret>` : '';
+  return `<frame><frame-strings>6</frame-strings><frame-frets>${frameFrets}</frame-frets>${firstFretEl}${noteEls}</frame>`;
+}
+
+function buildMusicXML(chords, tempo) {
+  const title = `Targeting 3rds — ${chords.map(c => c.display).join(' ')}`;
+  const measuresXml = chords.map((c, i) => {
+    const isFirst = i === 0;
+    const root = rootToStepAlter(c.rootStr);
+    const kind = KIND_MAP[c.qualKey] || 'major';
+    const pos = pickTargetPosition(c.thirdTone.idx);
+    const pitch = midiToPitch(pos.midi, chordPrefersFlat(c));
+
+    // Two-staff layout: staff 1 = standard notation, staff 2 = TAB
+    const attrsXml = isFirst ? `
+      <attributes>
+        <divisions>1</divisions>
+        <key><fifths>0</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <staves>2</staves>
+        <clef number="1"><sign>G</sign><line>2</line></clef>
+        <clef number="2"><sign>TAB</sign><line>5</line></clef>
+        <staff-details number="2" print-object="yes">
+          <staff-lines>6</staff-lines>
+          <staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
+          <staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>
+          <staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="5"><tuning-step>B</tuning-step><tuning-octave>3</tuning-octave></staff-tuning>
+          <staff-tuning line="6"><tuning-step>E</tuning-step><tuning-octave>4</tuning-octave></staff-tuning>
+        </staff-details>
+      </attributes>
+      <direction placement="above">
+        <direction-type>
+          <metronome parentheses="no"><beat-unit>quarter</beat-unit><per-minute>${tempo}</per-minute></metronome>
+        </direction-type>
+        <sound tempo="${tempo}"/>
+      </direction>` : '';
+
+    const rootAlterXml = root.alter !== 0 ? `<root-alter>${root.alter}</root-alter>` : '';
+    const pitchAlterXml = pitch.alter !== 0 ? `<alter>${pitch.alter}</alter>` : '';
+    const frameXml = buildFrameXml(c.display);
+
+    const pitchBlock = `<pitch><step>${pitch.step}</step>${pitchAlterXml}<octave>${pitch.octave}</octave></pitch>`;
+    const techBlock = `<notations><technical><string>${pos.string}</string><fret>${pos.fret}</fret></technical></notations>`;
+
+    return `
+    <measure number="${i + 1}">${attrsXml}
+      <harmony>
+        <root><root-step>${root.step}</root-step>${rootAlterXml}</root>
+        <kind>${kind}</kind>
+        ${frameXml}
+      </harmony>
+      <note>
+        ${pitchBlock}
+        <duration>4</duration>
+        <voice>1</voice>
+        <type>whole</type>
+        <staff>1</staff>
+        ${techBlock}
+      </note>
+      <backup>
+        <duration>4</duration>
+      </backup>
+      <note>
+        ${pitchBlock}
+        <duration>4</duration>
+        <voice>2</voice>
+        <type>whole</type>
+        <staff>2</staff>
+        ${techBlock}
+      </note>
+    </measure>`;
+  }).join('');
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.0">
+  <work><work-title>${escapeXml(title)}</work-title></work>
+  <identification>
+    <creator type="composer">Targeting 3rds — 60 Years on Guitar</creator>
+    <encoding>
+      <software>Chord 3rd Highlighter</software>
+      <encoding-date>${new Date().toISOString().slice(0, 10)}</encoding-date>
+    </encoding>
+  </identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Guitar</part-name>
+      <part-abbreviation>Gtr.</part-abbreviation>
+      <score-instrument id="P1-I1"><instrument-name>Acoustic Guitar (steel)</instrument-name></score-instrument>
+      <midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>26</midi-program></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">${measuresXml}
+  </part>
+</score-partwise>`;
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 200);
+}
+
+function exportMusicXML() {
+  const raw = document.getElementById('chordInput').value;
+  const { chords } = parseProgression(raw);
+  if (!chords.length) {
+    alert('No valid chords to export. Type a progression first.');
+    return;
+  }
+  const valid = chords.filter(c => c.thirdTone && !c.isSus);
+  if (!valid.length) {
+    alert('No chords with a 3rd to target (sus chords have no 3rd).');
+    return;
+  }
+  const xml = buildMusicXML(valid, 100);
+  const safeName = valid.map(c => c.display.replace(/[#°+/\\\s]/g, '')).join('-');
+  downloadFile(`targeting-3rds-${safeName}.musicxml`, xml, 'application/vnd.recordare.musicxml+xml');
+}
+
+// ─────────────────────────────────────────────────────────
+//  PRINT — Lead Sheet
+// ─────────────────────────────────────────────────────────
+
+function renderPrintSheet(chords) {
+  const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const progLine = chords.map(c => c.display).join('   ');
+
+  const rows = chords.map(c => {
+    if (c.isSus || !c.thirdTone) {
+      return `<tr>
+        <td class="ps-chord">${c.display}</td>
+        <td class="ps-quality">${c.qualLabel} — no 3rd</td>
+        <td class="ps-target">—</td>
+        <td>—</td>
+      </tr>`;
+    }
+    const pos = pickTargetPosition(c.thirdTone.idx);
+    return `<tr>
+      <td class="ps-chord">${c.display}</td>
+      <td class="ps-quality">${c.qualLabel}</td>
+      <td class="ps-target">${c.thirdTone.name}</td>
+      <td><strong>${pos.stringLabel}</strong> string &middot; fret <strong>${pos.fret}</strong></td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <h1>Targeting 3rds</h1>
+    <div class="ps-subtitle">${progLine}</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Chord</th>
+          <th>Quality</th>
+          <th>Target 3rd</th>
+          <th>Where to play it</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="ps-tips">
+      <strong>How to practice:</strong> Loop the progression at a slow tempo. As each chord changes, land on the target 3rd as the first note of your phrase. Add vibrato. Approach from a half step below for a jazz/blues sound. The 3rd telegraphs major vs minor — make every chord change audible.
+    </div>
+    <div class="ps-footer">
+      Chord 3rd Highlighter &middot; generated ${date} &middot; 60 Years on Guitar
+    </div>
+  `;
+}
+
+function printLeadSheet() {
+  const raw = document.getElementById('chordInput').value;
+  const { chords } = parseProgression(raw);
+  if (!chords.length) {
+    alert('No valid chords. Type a progression first.');
+    return;
+  }
+  document.getElementById('printSheet').innerHTML = renderPrintSheet(chords);
+  setTimeout(() => window.print(), 50);
+}
+
+document.getElementById('btnExportXml').addEventListener('click', exportMusicXML);
+document.getElementById('btnPrint').addEventListener('click', printLeadSheet);
+
+// Initial render
+update();
+</script>
+</body>
+</html>
