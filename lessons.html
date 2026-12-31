@@ -3,8 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guitar Lessons &amp; TAB Files | Bruce Lande</title>
-    <meta name="description" content="Guitar Pro TAB files and scrolling-tab tutorial videos from Bruce Lande. Learn classic songs like Across the Borderline, Misty, and Wonderful Tonight with professional tablature and play-along videos.">
+    <title>Free Guitar Lessons for Beginners and Up | Bruce Lande's Guitar Academy</title>
+    <meta name="description" content="Free online guitar lessons from Bruce Lande, 60 years on guitar. Start with the Ask Doc beginner guitar lessons, find a lesson by topic, play along at your own speed, and get free guitar TABS.">
+    <link rel="canonical" href="https://www.brucelande.com/lessons.html">
+    <meta property="og:title" content="Free Guitar Lessons | Bruce Lande's Guitar Academy">
+    <meta property="og:description" content="Beginner guitar lessons, a lesson finder, a free play-along player and free guitar TABS.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.brucelande.com/lessons.html">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -137,6 +142,35 @@
         }
 
         .container { max-width: 1100px; margin: 0 auto; }
+
+        /* Academy: four ways in, Ask Doc, lesson finder, player */
+        .doors { background: var(--color-dark); padding: 0 2rem 4rem; }
+        .doors ul { list-style: none; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.2); }
+        .doors li + li { border-left: 1px solid rgba(255,255,255,0.2); }
+        .doors a { display: block; height: 100%; padding: 1.4rem 1.2rem; color: var(--color-white); text-decoration: none; }
+        .doors strong { display: block; font-family: var(--font-heading); font-size: 1.35rem; color: var(--color-accent-light); }
+        .doors a:hover strong { text-decoration: underline; }
+        .doors span { font-size: 1rem; color: rgba(255,255,255,0.85); }
+        #ask-doc, #find, #play, #tabs { scroll-margin-top: 3.5rem; }
+        .ask-doc { background: #ffd046; padding: 4rem 2rem 0; overflow: hidden; }
+        .ask-doc .container { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: end; }
+        .ask-doc-text { padding-bottom: 4rem; }
+        .ask-doc h2, .find h2, .play h2 { font-family: var(--font-heading); font-size: 2.5rem; line-height: 1.15; color: var(--color-dark); margin-bottom: 1rem; }
+        .ask-doc p, .find p, .play p { font-size: 1.1rem; line-height: 1.7; margin-bottom: 1rem; }
+        .ask-doc img { display: block; width: 100%; height: auto; }
+        .ask-doc .btn-dark { background: var(--color-dark); color: var(--color-white); }
+        .ask-doc .btn-dark:hover { background: #30304d; }
+        .find { background: var(--color-warm); }
+        .find .container, .play .container { max-width: 750px; }
+        .find label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+        .find .row { display: flex; gap: 0.7rem; }
+        .find input { flex: 1; min-width: 0; font: 600 1.1rem var(--font-body); color: var(--color-text); background: #fff; padding: 0.8rem 1rem; border: 2px solid var(--color-dark); border-radius: 3px; }
+        .find input::placeholder { color: var(--color-muted); font-weight: 400; }
+        .find button { border: 0; cursor: pointer; font-family: var(--font-body); }
+        .find .topics { margin: 1.2rem 0 0; }
+        .find .topics a { color: var(--color-dark); font-weight: 600; margin-right: 1.1rem; display: inline-block; padding: 0.3rem 0; }
+        .play .price-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #1e5aa0; outline-offset: 2px; }
 
         /* Intro */
         .intro {
@@ -426,6 +460,12 @@
             .product:nth-child(even) .product-media {
                 order: 0;
             }
+            .doors ul { grid-template-columns: 1fr 1fr; }
+            .doors li + li { border-left: 0; }
+            .doors li { border-bottom: 1px solid rgba(255,255,255,0.2); }
+            .ask-doc .container { grid-template-columns: 1fr; gap: 0; }
+            .ask-doc-text { padding-bottom: 1.5rem; }
+            .ask-doc img { max-width: 520px; margin: 0 auto; }
             .steps-grid {
                 grid-template-columns: 1fr;
                 gap: 2.5rem;
@@ -451,7 +491,7 @@
 
             .page-hero h1 { font-size: 2.2rem; }
             .product-info h3 { font-size: 1.6rem; }
-            .section-header h2 { font-size: 2rem; }
+            .section-header h2, .ask-doc h2, .find h2, .play h2 { font-size: 2rem; }
         }
     </style>
 </head>
@@ -478,10 +518,57 @@
 
 <!-- Page Hero -->
 <section class="page-hero">
-    <div class="label">Guitar Tutorials &amp; TAB Files</div>
-    <h1>Lessons</h1>
-    <p>Scrolling-tab tutorial videos and Guitar Pro TAB files for the songs I love to play. Watch the videos on YouTube, then get the full Guitar Pro file free on Patreon and practice it in my free player.</p>
-    <p class="free-note"><strong>Everything is free right now:</strong> the Patreon membership and all the TAB files. <a href="https://www.patreon.com/BLGuitarTABS/membership" target="_blank" rel="noopener">Become a free member</a> and you'll hear about every new song.</p>
+    <h1>Bruce Lande's Guitar Academy</h1>
+    <p>Free guitar lessons for anyone who has a guitar and wants to play it. Start from the very beginning, or come in anywhere.</p>
+    <p class="free-note"><strong>Everything is free right now:</strong> the lessons, the player, the Patreon membership and all the TABS.</p>
+</section>
+
+<!-- Four ways in -->
+<div class="doors">
+    <ul>
+        <li><a href="#ask-doc"><strong>Ask Doc</strong><span>Beginner lessons, start here</span></a></li>
+        <li><a href="#find"><strong>Find a lesson</strong><span>Search by what you want to learn</span></a></li>
+        <li><a href="#play"><strong>Play along</strong><span>Slow it down and loop it</span></a></li>
+        <li><a href="#tabs"><strong>Free TABS</strong><span>Song lessons to download</span></a></li>
+    </ul>
+</div>
+
+<!-- Ask Doc -->
+<section class="ask-doc" id="ask-doc">
+    <div class="container">
+        <div class="ask-doc-text">
+            <h2>Beginner guitar lessons with Ask Doc</h2>
+            <p>Walt's guitar sat behind the couch for ten years. His granddaughter Josie wants to learn too. They ask Doc the questions every beginner has, and Doc answers in plain words.</p>
+            <p>You'll see me playing in every episode, so you can watch real hands do it. New episodes on YouTube Tuesdays and Thursdays, starting January 5.</p>
+            <a href="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html" class="btn btn-dark">See the episodes</a>
+        </div>
+        <img src="images/ask-doc-cast.webp" width="1240" height="560" alt="Walt, Josie and Doc, the Ask Doc cartoon characters, with their guitars">
+    </div>
+</section>
+
+<!-- Lesson finder -->
+<section class="find" id="find">
+    <div class="container">
+        <h2>Find a guitar lesson</h2>
+        <p>Type what you want to learn, and you'll see which episode teaches it.</p>
+        <form action="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html" method="get">
+            <label for="q">I want to learn</label>
+            <div class="row"><input id="q" name="q" type="search" placeholder="strumming"><button class="btn" type="submit">Find it</button></div>
+        </form>
+        <p class="topics"><a href="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html?q=tuning">Tuning</a> <a href="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html?q=chords">Chords</a> <a href="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html?q=strumming">Strumming</a> <a href="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html?q=reading+tab">Reading TAB</a> <a href="https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html?q=picking+the+melody">Picking the melody</a></p>
+    </div>
+</section>
+
+<!-- Player -->
+<section class="play" id="play">
+    <div class="container">
+        <h2>Play along with me</h2>
+        <p>My free player shows the TAB while the song plays. Slow it down, loop the hard parts, and speed it back up when your fingers are ready. It works on a computer, a tablet or a phone.</p>
+        <div class="price-row">
+            <a href="https://brucelande.com/play-along" class="btn">Play along</a>
+            <a href="https://brucelande.com/player" class="btn btn-ghost">Open your own TAB file</a>
+        </div>
+    </div>
 </section>
 
 <!-- Intro -->
@@ -493,10 +580,10 @@
 </section>
 
 <!-- Products -->
-<section class="products">
+<section class="products" id="tabs">
     <div class="container">
         <div class="section-header">
-            <h2>Available Now</h2>
+            <h2>Song lessons and free guitar TABS</h2>
             <div class="divider"></div>
         </div>
 

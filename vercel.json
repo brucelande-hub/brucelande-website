@@ -5,6 +5,15 @@
     { "source": "/play-along.", "destination": "https://cms-paid-dev.vercel.app/PLAY_ALONG_WITH_BRUCE.html", "permanent": false },
     { "source": "/player", "destination": "https://cms-paid-dev.vercel.app/BRUCE_LANDE_PLAYER.html", "permanent": false },
     { "source": "/player,", "destination": "https://cms-paid-dev.vercel.app/BRUCE_LANDE_PLAYER.html", "permanent": false },
-    { "source": "/player.", "destination": "https://cms-paid-dev.vercel.app/BRUCE_LANDE_PLAYER.html", "permanent": false }
+    { "source": "/player.", "destination": "https://cms-paid-dev.vercel.app/BRUCE_LANDE_PLAYER.html", "permanent": false },
+    { "source": "/lessons", "destination": "/lessons.html", "permanent": false },
+    { "source": "/lessons,", "destination": "/lessons.html", "permanent": false },
+    { "source": "/lessons.", "destination": "/lessons.html", "permanent": false },
+    { "source": "/academy", "destination": "/lessons.html", "permanent": false },
+    { "source": "/academy,", "destination": "/lessons.html", "permanent": false },
+    { "source": "/academy.", "destination": "/lessons.html", "permanent": false },
+    { "source": "/find", "destination": "https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html", "permanent": false },
+    { "source": "/find,", "destination": "https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html", "permanent": false },
+    { "source": "/find.", "destination": "https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html", "permanent": false }
   ]
 }
