@@ -172,6 +172,23 @@
         .play .price-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
         a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #1e5aa0; outline-offset: 2px; }
 
+        .my-story { background: var(--color-warm); scroll-margin-top: 3rem; }
+        .my-story h2 { font-family: var(--font-heading); font-size: 2.5rem; line-height: 1.15; color: var(--color-dark); margin-bottom: 2rem; }
+        .my-story p { font-size: 1.1rem; line-height: 1.8; margin-bottom: 1.1rem; }
+        .my-story img { display: block; max-width: 100%; height: auto; }
+        .my-story figcaption { font-size: 0.95rem; color: #55504a; padding-top: 0.5rem; }
+        .story-top { display: grid; grid-template-columns: 1fr 1.35fr; gap: 3rem; align-items: start; }
+        .story-top figure img { width: 100%; }
+        .story-text { max-width: 750px; margin-top: 1rem; }
+        .my-story h3 { font-family: var(--font-heading); font-size: 1.9rem; line-height: 1.25; color: var(--color-dark); margin: 3rem 0 1.5rem; }
+        .wives { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+        .wives img { width: 260px; border-bottom: 3px solid var(--color-dark); }
+        .wives h4 { font-family: var(--font-heading); font-size: 1.6rem; color: var(--color-dark); margin: 0.8rem 0 0.3rem; }
+        .studio { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 3rem 0 2.5rem; }
+        .studio img { width: 100%; }
+        .my-story .closing { font-family: var(--font-heading); font-size: 1.7rem; line-height: 1.35; color: var(--color-dark); margin-bottom: 0.5rem; }
+        .my-story .sign { font-weight: 700; margin: 0; }
+
         /* Intro */
         .intro {
             background: var(--color-warm);
@@ -465,6 +482,8 @@
             .doors li { border-bottom: 1px solid rgba(255,255,255,0.2); }
             .ask-doc .container { grid-template-columns: 1fr; gap: 0; }
             .ask-doc-text { padding-bottom: 1.5rem; }
+            .story-top, .wives { grid-template-columns: 1fr; gap: 1.8rem; }
+            .story-top figure { max-width: 480px; }
             .ask-doc img { max-width: 520px; margin: 0 auto; }
             .steps-grid {
                 grid-template-columns: 1fr;
@@ -491,7 +510,8 @@
 
             .page-hero h1 { font-size: 2.2rem; }
             .product-info h3 { font-size: 1.6rem; }
-            .section-header h2, .ask-doc h2, .find h2, .play h2 { font-size: 2rem; }
+            .studio { gap: 0.7rem; }
+            .my-story h2, .section-header h2, .ask-doc h2, .find h2, .play h2 { font-size: 2rem; }
         }
     </style>
 </head>
@@ -520,7 +540,7 @@
 <section class="page-hero">
     <h1>Bruce Lande's Guitar Academy</h1>
     <p>Free guitar lessons for anyone who has a guitar and wants to play it. Start from the very beginning, or come in anywhere.</p>
-    <p class="free-note"><strong>Everything is free right now:</strong> the lessons, the player, the Patreon membership and all the TABS.</p>
+    <p class="free-note"><strong>Everything is free right now:</strong> the lessons, the player, the Patreon membership and all the TABS. <a href="#my-story">Here's why I'm doing it</a>.</p>
 </section>
 
 <!-- Four ways in -->
@@ -571,11 +591,48 @@
     </div>
 </section>
 
-<!-- Intro -->
-<section class="intro">
-    <div class="intro-text">
-        <p>I've been playing guitar for over <strong>six decades</strong>. Along the way I've picked up the songs three generations of audiences love to hear &mdash; and I've spent a lot of time figuring out the chord voicings, the picking patterns, and the little fills that bring them to life.</p>
-        <p>These tutorial videos and TAB files are the result. Each one walks through a song with scrolling tablature and full Guitar Pro support so you can practice at your own speed, loop the hard parts, and play along.</p>
+<!-- Bruce's story, in his own words (12/31/2026) -->
+<section class="my-story" id="my-story">
+    <div class="container">
+        <h2>This is about me giving back</h2>
+        <div class="story-top">
+            <figure>
+                <img src="images/academy-bruce-sue-ranch.webp" width="835" height="1000" alt="A young Bruce Lande in a white cowboy hat playing guitar in front of hay bales, with Sue standing beside him" loading="lazy">
+                <figcaption>With Sue at her family's ranch in Lafayette, New York</figcaption>
+            </figure>
+            <div>
+                <p>My mother bought me my first guitar. I was struggling through that first passage of life, from teenager to adulthood. I was dropping out of college and about to go into the Air Force.</p>
+                <p>We went to the local music shop in Windom, Minnesota, and the owner recommended a <strong>four-string guitar</strong> to learn on. I wish I still had it! It was perfect. It was so much easier than starting on a steel-string acoustic. My fingers didn't hurt, and the chords were easy to finger and play. I recommend one to anyone who truly wants to learn. When I "graduated" to a regular guitar, the whole transition was easier.</p>
+                <p>I never had a formal lesson. I just picked it up as I went along. Sixty years ago there was no internet, so I learned by wearing out the grooves on a record player. <em>(Josie: "What's a record player, Grandpa?")</em></p>
+                <p>In the Air Force I had a roommate who played, and he sold me my first real six-string. That's a line from a song someplace! We "performed" for my fianc&eacute;e Sue and her family at the ranch in Lafayette, New York.</p>
+                <p>Then came Berlin, during the Cold War. Between shifts listening to Russian pilots flying around the city, a fellow airman taught me to play. I don't even remember his name, but he got me grounded.</p>
+            </div>
+        </div>
+        <div class="story-text">
+            <p>Over the years, many people took the time to show me things I asked about. So this is about me giving back, and trying to give you all the things I've learned in my 60 years of playing.</p>
+            <p>For the past 10 years or so I've documented my journey, and I have a wonderful repository of what I've learned: lessons, instruments and guitar heroes. Now I'm making it available to everyone who wants to learn.</p>
+        </div>
+
+        <h3>Dedicated to my two wives. I am a lucky man.</h3>
+        <div class="wives">
+            <div>
+                <img src="images/academy-sue.webp" alt="Cartoon of Sue, smiling with her hands over her heart" loading="lazy">
+                <h4>Sue</h4>
+                <p>My first wife, Sue, was spreading joy and kindness wherever she went. Now I'm spreading joy and kindness too.</p>
+            </div>
+            <div>
+                <img src="images/academy-gay.webp" alt="Cartoon of Gay in her plaid cap, smiling with one hand raised" loading="lazy">
+                <h4>Gay</h4>
+                <p>My wife, Gay, has been supportive our entire life together. She encourages me to get out and play, and she was patient while my green screen studio developed. She even supports my GAS, Guitar Acquisition Syndrome. I own 14 guitars, and I'm always on the lookout for another. When people ask her how many I have, she says, <strong>"Not enough."</strong></p>
+            </div>
+        </div>
+
+        <div class="studio">
+            <figure><img src="images/academy-green-screen.webp" width="800" height="702" alt="Bruce playing guitar in front of a green screen" loading="lazy"><figcaption>In my green screen studio</figcaption></figure>
+            <figure><img src="images/academy-finished.webp" width="800" height="702" alt="The same performance with a warm cabin room behind him" loading="lazy"><figcaption>The same song, the way you see it</figcaption></figure>
+        </div>
+        <p class="closing">So with all those thoughts in mind, here is your FREE guitar academy.</p>
+        <p class="sign">Bruce</p>
     </div>
 </section>
 
@@ -585,6 +642,7 @@
         <div class="section-header">
             <h2>Song lessons and free guitar TABS</h2>
             <div class="divider"></div>
+            <p style="max-width:750px;margin:1.2rem auto 0;font-size:1.05rem">Each video walks through a song with scrolling tablature, and each TAB has full Guitar Pro support, so you can practice at your own speed, loop the hard parts, and play along.</p>
         </div>
 
         <!-- Product 1: Across the Borderline -->
