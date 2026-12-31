@@ -145,8 +145,10 @@
 
         /* Academy: four ways in, Ask Doc, lesson finder, player */
         .doors { background: var(--color-dark); padding: 0 2rem 4rem; }
-        .doors ul { list-style: none; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.2); }
+        .doors ul { list-style: none; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(255,255,255,0.2); }
+        .doors li { border-bottom: 1px solid rgba(255,255,255,0.2); }
         .doors li + li { border-left: 1px solid rgba(255,255,255,0.2); }
+        .doors li:nth-child(4) { border-left: 0; }
         .doors a { display: block; height: 100%; padding: 1.4rem 1.2rem; color: var(--color-white); text-decoration: none; }
         .doors strong { display: block; font-family: var(--font-heading); font-size: 1.35rem; color: var(--color-accent-light); }
         .doors a:hover strong { text-decoration: underline; }
@@ -424,6 +426,40 @@
             line-height: 1.7;
         }
 
+        /* Questions and the Ask me form */
+        .faq { background: var(--color-white); }
+        .faq .container { max-width: 800px; }
+        .faq h2, .ask h2 { font-family: var(--font-heading); font-size: 2.5rem; line-height: 1.15; color: var(--color-dark); margin-bottom: 1.5rem; }
+        .faq details { border-top: 1px solid rgba(26,26,46,0.25); }
+        .faq details:last-child { border-bottom: 1px solid rgba(26,26,46,0.25); }
+        .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; font-size: 1.2rem; font-weight: 700; color: var(--color-dark); }
+        .faq summary::-webkit-details-marker { display: none; }
+        .faq summary::after { content: "+"; font-size: 1.6rem; line-height: 1.2; color: #8a1f1f; }
+        .faq details[open] summary::after { content: "\2212"; }
+        .faq summary:hover { color: #8a1f1f; }
+        .faq details p { font-size: 1.1rem; line-height: 1.7; padding: 0 2.5rem 1.3rem 0; }
+        .faq a { color: #8a1f1f; font-weight: 700; }
+        #faq, #ask { scroll-margin-top: 3rem; }
+        .ask { background: #ffd046; }
+        .ask .container { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3.5rem; align-items: start; }
+        .ask p { font-size: 1.1rem; line-height: 1.7; margin-bottom: 1rem; }
+        .ask fieldset { border: 0; margin-bottom: 0.6rem; }
+        .ask legend, .ask label { display: block; font-size: 1.1rem; font-weight: 700; color: var(--color-dark); margin: 0.9rem 0 0.35rem; }
+        .ask legend { margin-top: 0; }
+        .ask label span { font-weight: 400; }
+        .ask .pick { display: flex; align-items: center; gap: 0.6rem; font-weight: 400; margin: 0; padding: 0.45rem 0; cursor: pointer; }
+        .ask .pick input { width: 1.35rem; height: 1.35rem; accent-color: var(--color-dark); }
+        .ask input[type=text], .ask input[type=email], .ask textarea { width: 100%; font: 400 1.1rem/1.5 var(--font-body); color: var(--color-text); background: #fff; padding: 0.75rem 0.9rem; border: 2px solid var(--color-dark); border-radius: 3px; }
+        .ask textarea { resize: vertical; }
+        .ask textarea:focus-visible, summary:focus-visible { outline: 3px solid #1e5aa0; outline-offset: 2px; }
+        .ask .btn { margin-top: 1.3rem; border: 0; cursor: pointer; font-family: var(--font-body); background: var(--color-dark); color: var(--color-white); }
+        .ask .btn:hover { background: #30304d; }
+        .ask .btn:disabled { opacity: 0.6; cursor: wait; }
+        .ask .small { font-size: 1rem; margin: 1rem 0 0; }
+        .ask .ask-note { font-weight: 700; margin: 0.8rem 0 0; }
+        .ask .ask-note a { color: var(--color-dark); }
+        .ask .trap { position: absolute; left: -9999px; }
+
         /* Tip Jar */
         .tip-jar {
             background: var(--color-warm);
@@ -495,6 +531,7 @@
             .doors li + li { border-left: 0; }
             .doors li { border-bottom: 1px solid rgba(255,255,255,0.2); }
             .ask-doc .container { grid-template-columns: 1fr; gap: 0; }
+            .ask .container { grid-template-columns: 1fr; gap: 1.5rem; }
             .ask-doc-text { padding-bottom: 1.5rem; }
             .story-top, .story-flip, .wives, .daughters, .family, .songs { grid-template-columns: 1fr; gap: 1.8rem; }
             .story-top figure { max-width: 480px; }
@@ -529,6 +566,7 @@
             .my-story h2, .section-header h2, .ask-doc h2, .find h2, .play h2 { font-size: 2rem; }
         }
     </style>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The lessons, the player, the Patreon membership and all the TABS are free right now. If you'd like to say thanks, there's a tip jar at the bottom of this page."}}, {"@type": "Question", "name": "I've never played a note. Where do I start?", "acceptedAnswer": {"@type": "Answer", "text": "Start with Ask Doc, Episode 1. It begins with a guitar that sat behind the couch for ten years, and we take it from there, one small step at a time. New episodes come out on YouTube Tuesdays and Thursdays, starting January 5."}}, {"@type": "Question", "name": "Am I too old to learn?", "acceptedAnswer": {"@type": "Answer", "text": "No. I've been playing for 60 years, I'm 78, and I'm still learning new things. Go at your own speed. Nobody here is in a hurry."}}, {"@type": "Question", "name": "What kind of guitar do I need?", "acceptedAnswer": {"@type": "Answer", "text": "The one you already have is fine. Take it to a guitar shop and ask them to put on new strings and check that it's easy to press down. If you're buying your first one, look at a four-string nylon guitar. That's what I started on. The chords are easier and it doesn't hurt your fingers as much."}}, {"@type": "Question", "name": "How much should I practice?", "acceptedAnswer": {"@type": "Answer", "text": "Start with 15 minutes a day. A little every day beats two hours on Sunday. Rest your hands in between, and if a joint hurts, stop for the day."}}, {"@type": "Question", "name": "Can my kids or grandkids watch?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, please! Ask Doc is made for the whole family, and Josie asks a lot of the questions. Sit down and learn together."}}, {"@type": "Question", "name": "Do I need to read music?", "acceptedAnswer": {"@type": "Answer", "text": "No. We use TAB, which shows you which string to play and where to put your finger. On my newer TABS you'll see the words and the chords lined up with the notes, so you can sing your way through."}}, {"@type": "Question", "name": "How do I get the TABS?", "acceptedAnswer": {"@type": "Answer", "text": "Join my Patreon as a free member and download the file for any song."}}, {"@type": "Question", "name": "What do I open a TAB file with?", "acceptedAnswer": {"@type": "Answer", "text": "My free Bruce Lande Player. It runs in your web browser, so there's nothing to install. You can slow the song down and loop the hard parts. Guitar Pro and Soundslice open the files too."}}, {"@type": "Question", "name": "I already know my chords. Is there anything here for me?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and you're the person I think about most. I want to help strummers become pickers: fills, bass runs, and playing the tune along with the chords. Look at the song lessons, or find a lesson by topic."}}, {"@type": "Question", "name": "Are Doc, Walt and Josie real?", "acceptedAnswer": {"@type": "Answer", "text": "They're cartoon characters, and a computer makes their voices. The man you see playing the guitar is really me."}}, {"@type": "Question", "name": "Can you teach a song or a skill I want to learn?", "acceptedAnswer": {"@type": "Answer", "text": "Ask me! I can't promise every one, but your requests help me decide what to teach next. Tell me what you'd like to learn."}}]}</script>
 </head>
 <body>
 
@@ -558,13 +596,15 @@
     <p class="free-note"><strong>Everything is free right now:</strong> the lessons, the player, the Patreon membership and all the TABS. <a href="#my-story">Here's why I'm doing it</a>.</p>
 </section>
 
-<!-- Four ways in -->
+<!-- Six ways in -->
 <div class="doors">
     <ul>
         <li><a href="#ask-doc"><strong>Ask Doc</strong><span>Beginner lessons, start here</span></a></li>
         <li><a href="#find"><strong>Find a lesson</strong><span>Search by what you want to learn</span></a></li>
         <li><a href="#play"><strong>Play along</strong><span>Slow it down and loop it</span></a></li>
         <li><a href="#tabs"><strong>Free TABS</strong><span>Song lessons to download</span></a></li>
+        <li><a href="#faq"><strong>Questions</strong><span>Answers for new students</span></a></li>
+        <li><a href="#ask"><strong>Ask me</strong><span>Request a lesson, or just say hello</span></a></li>
     </ul>
 </div>
 
@@ -796,7 +836,7 @@
             <div class="step">
                 <div class="number">2</div>
                 <h4>Get the TAB Free</h4>
-                <p><a href="https://www.patreon.com/BLGuitarTABS/membership" target="_blank" rel="noopener">Join my Patreon as a free member</a> and download the Guitar Pro file for every song. No charge, at least for now. Want a song that isn't there yet? <a href="mailto:bruce.lande@gmail.com?subject=TAB%20request">Send me an email</a>.</p>
+                <p><a href="https://www.patreon.com/BLGuitarTABS/membership" target="_blank" rel="noopener">Join my Patreon as a free member</a> and download the Guitar Pro file for every song. No charge, at least for now. Want a song that isn't there yet? <a href="#ask">Ask me for it</a>.</p>
             </div>
             <div class="step">
                 <div class="number">3</div>
@@ -804,6 +844,56 @@
                 <p>Open the file in my free <a href="https://brucelande.com/play-along" target="_blank" rel="noopener">Bruce Lande Player</a>, or in Guitar Pro or Soundslice. Loop the hard parts. Slow them down. Make it yours.</p>
             </div>
         </div>
+    </div>
+</section>
+
+<!-- Questions and answers (12/31/2026). Change an answer here AND in the FAQPage block in the head -->
+<section class="faq" id="faq">
+    <div class="container">
+        <h2>Questions people ask</h2>
+        <div class="faq-list">
+            <details><summary>Is it really free?</summary><p>Yes. The lessons, the player, the Patreon membership and all the TABS are free right now. If you'd like to say thanks, there's a tip jar at the bottom of this page.</p></details>
+            <details><summary>I've never played a note. Where do I start?</summary><p>Start with <a href="#ask-doc">Ask Doc</a>, Episode 1. It begins with a guitar that sat behind the couch for ten years, and we take it from there, one small step at a time. New episodes come out on YouTube Tuesdays and Thursdays, starting January 5.</p></details>
+            <details><summary>Am I too old to learn?</summary><p>No. I've been playing for 60 years, I'm 78, and I'm still learning new things. Go at your own speed. Nobody here is in a hurry.</p></details>
+            <details><summary>What kind of guitar do I need?</summary><p>The one you already have is fine. Take it to a guitar shop and ask them to put on new strings and check that it's easy to press down. If you're buying your first one, look at a four-string nylon guitar. That's what I started on. The chords are easier and it doesn't hurt your fingers as much.</p></details>
+            <details><summary>How much should I practice?</summary><p>Start with 15 minutes a day. A little every day beats two hours on Sunday. Rest your hands in between, and if a joint hurts, stop for the day.</p></details>
+            <details><summary>Can my kids or grandkids watch?</summary><p>Yes, please! Ask Doc is made for the whole family, and Josie asks a lot of the questions. Sit down and learn together.</p></details>
+            <details><summary>Do I need to read music?</summary><p>No. We use TAB, which shows you which string to play and where to put your finger. On my newer TABS you'll see the words and the chords lined up with the notes, so you can sing your way through.</p></details>
+            <details><summary>How do I get the TABS?</summary><p><a href="https://www.patreon.com/BLGuitarTABS/membership" target="_blank" rel="noopener">Join my Patreon as a free member</a> and download the file for any song.</p></details>
+            <details><summary>What do I open a TAB file with?</summary><p>My free <a href="https://brucelande.com/player">Bruce Lande Player</a>. It runs in your web browser, so there's nothing to install. You can slow the song down and loop the hard parts. Guitar Pro and Soundslice open the files too.</p></details>
+            <details><summary>I already know my chords. Is there anything here for me?</summary><p>Yes, and you're the person I think about most. I want to help strummers become pickers: fills, bass runs, and playing the tune along with the chords. Look at the <a href="#tabs">song lessons</a>, or <a href="#find">find a lesson</a> by topic.</p></details>
+            <details><summary>Are Doc, Walt and Josie real?</summary><p>They're cartoon characters, and a computer makes their voices. The man you see playing the guitar is really me.</p></details>
+            <details><summary>Can you teach a song or a skill I want to learn?</summary><p>Ask me! I can't promise every one, but your requests help me decide what to teach next. <a href="#ask">Tell me what you'd like to learn</a>.</p></details>
+        </div>
+    </div>
+</section>
+
+<!-- Ask Bruce: goes to the Academy inbox (cms ACADEMY_MAIL.html, server/routes/academyMessages.js) -->
+<section class="ask" id="ask">
+    <div class="container">
+        <div>
+            <h2>Ask me, or ask for a lesson</h2>
+            <p>Is there a song, a lick or a skill you'd like to learn? Are you stuck on something? Tell me about it. Comments are welcome too.</p>
+            <p>If you're under 13, please have a grown-up send it for you.</p>
+        </div>
+        <form id="ask-form">
+            <fieldset>
+                <legend>What would you like to do?</legend>
+                <label class="pick"><input type="radio" name="kind" value="lesson" checked> Ask for a lesson</label>
+                <label class="pick"><input type="radio" name="kind" value="question"> Ask a question</label>
+                <label class="pick"><input type="radio" name="kind" value="comment"> Leave a comment</label>
+            </fieldset>
+            <label for="ask-message" id="ask-label">What would you like to learn?</label>
+            <textarea id="ask-message" name="message" rows="5" maxlength="2000" required></textarea>
+            <label for="ask-name">Your first name <span>(if you like)</span></label>
+            <input id="ask-name" name="name" type="text" maxlength="60" autocomplete="given-name">
+            <label for="ask-email">Your email <span>(only if you'd like a reply)</span></label>
+            <input id="ask-email" name="email" type="email" maxlength="120" autocomplete="email">
+            <div class="trap" aria-hidden="true"><label for="ask-website">Leave this empty</label><input id="ask-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <button class="btn" type="submit">Send it to Bruce</button>
+            <p class="small">Your message comes to me and isn't posted on this page. I won't share your email or put you on a mailing list.</p>
+            <p class="ask-note" id="ask-note" role="status"></p>
+        </form>
     </div>
 </section>
 
@@ -842,6 +932,27 @@
             li.append(' ', a);
         };
         img.src = 'https://i.ytimg.com/vi/' + li.dataset.yt + '/mqdefault.jpg';
+    });
+
+    // Ask me: saved in Bruce's Academy inbox. If the server can't be reached, the visitor gets the email address instead
+    const askForm = document.getElementById('ask-form'), askNote = document.getElementById('ask-note');
+    const askLabels = { lesson: 'What would you like to learn?', question: 'What would you like to know?', comment: 'What would you like to say?' };
+    askForm.addEventListener('change', e => { if (e.target.name === 'kind') document.getElementById('ask-label').textContent = askLabels[e.target.value]; });
+    askForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const button = askForm.querySelector('button'), api = location.hostname === 'localhost' ? 'http://localhost:8799' : 'https://api.creatorprotools.com';
+        button.disabled = true; askNote.textContent = 'Sending...';
+        let error = '';
+        try {
+            const r = await fetch(api + '/api/academy-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(askForm))) });
+            if (!r.ok) error = (await r.json()).error || 'server';
+        } catch (err) { error = 'server'; }
+        button.disabled = false;
+        if (!error) { askForm.reset(); document.getElementById('ask-label').textContent = askLabels.lesson; askNote.textContent = 'Got it. Thank you! Your message is on its way to me.'; return; }
+        const say = { message: 'Please write a few words first.', long: 'That message is a little too long. Please shorten it.', email: "That email address doesn't look right. Please check it." };
+        if (say[error]) { askNote.textContent = say[error]; return; }
+        askNote.textContent = "Your message didn't go through. Your words are still here. You can try again later, or email me at ";
+        const a = document.createElement('a'); a.href = 'mailto:bruce.lande@gmail.com?subject=Guitar%20Academy'; a.textContent = 'bruce.lande@gmail.com'; askNote.append(a, '.');
     });
 </script>
 
