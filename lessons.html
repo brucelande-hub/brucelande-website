@@ -188,6 +188,16 @@
         .daughters img { width: 100%; }
         .family { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .family img { width: 100%; }
+        .songs { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: start; }
+        .songs ul { list-style: none; }
+        .songs li { padding: 0.75rem 0; border-top: 1px solid rgba(26,26,46,0.2); font-size: 1.05rem; line-height: 1.6; }
+        .songs li:first-child { border-top: 0; padding-top: 0; }
+        .songs li strong { display: block; font-family: var(--font-heading); font-size: 1.2rem; color: var(--color-dark); }
+        .songs li a { color: #8a1f1f; font-weight: 700; white-space: nowrap; }
+        .song-video { position: relative; padding-bottom: 56.25%; margin-bottom: 1.3rem; background: var(--color-dark); }
+        .song-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .my-story .soon { font-size: 1rem; color: #55504a; margin: 0; }
+        .my-story h3 { scroll-margin-top: 4rem; }
         .studio { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 3rem 0 2.5rem; }
         .studio img { width: 100%; }
         .my-story .closing { font-family: var(--font-heading); font-size: 1.7rem; line-height: 1.35; color: var(--color-dark); margin-bottom: 0.5rem; }
@@ -486,7 +496,7 @@
             .doors li { border-bottom: 1px solid rgba(255,255,255,0.2); }
             .ask-doc .container { grid-template-columns: 1fr; gap: 0; }
             .ask-doc-text { padding-bottom: 1.5rem; }
-            .story-top, .story-flip, .wives, .daughters, .family { grid-template-columns: 1fr; gap: 1.8rem; }
+            .story-top, .story-flip, .wives, .daughters, .family, .songs { grid-template-columns: 1fr; gap: 1.8rem; }
             .story-top figure { max-width: 480px; }
             .story-flip figure { order: -1; }
             .ask-doc img { max-width: 520px; margin: 0 auto; }
@@ -630,7 +640,9 @@
             <div>
                 <img src="images/academy-sue.webp" alt="Cartoon of Sue in a red turtleneck and pearls, smiling with one hand over her heart" loading="lazy">
                 <h4>Sue</h4>
-                <p>My first wife, Sue, was spreading joy and kindness wherever she went. Now I'm spreading joy and kindness too.</p>
+                <p>I was fresh out of basic training when Sue and I first met. I remember checking a guitar out of the library and singing folk songs to her.</p>
+                <p>We raised three daughters and enjoyed six grandchildren together, and she was spreading joy and kindness wherever she went.</p>
+                <p>When she died in 2014, I vowed to carry on her legacy. Now I'm spreading joy and kindness too. This website and my music are thanks to her.</p>
             </div>
             <div>
                 <img src="images/academy-gay.webp" alt="Cartoon of Gay in her plaid cap, smiling with one hand raised" loading="lazy">
@@ -647,6 +659,27 @@
         <div class="family">
             <figure><img src="images/academy-family-with-sue.webp" width="1200" height="790" alt="Bruce and Sue with their family outdoors" loading="lazy"><figcaption>The family with Sue</figcaption></figure>
             <figure><img src="images/academy-family-with-gay.webp" width="1200" height="790" alt="Bruce and Gay with the family at a celebration" loading="lazy"><figcaption>The family with Gay</figcaption></figure>
+        </div>
+
+        <h3 id="life-in-songs">My life in songs</h3>
+        <p class="story-text">I've written songs for the people I love, all through my life. I'm recording them now and gathering them in one playlist, in the order life gave them to me.</p>
+        <div class="songs">
+            <div>
+                <div class="song-video"><iframe src="https://www.youtube.com/embed/videoseries?list=PLEMjpzUxB2B4" title="My Life in Songs playlist by Bruce Lande" allowfullscreen loading="lazy"></iframe></div>
+                <p><a href="https://www.youtube.com/playlist?list=PLEMjpzUxB2B4" target="_blank" rel="noopener" class="btn">Open the playlist</a></p>
+                <p class="soon">Songs without a link aren't up yet. Come back and listen as each one is ready.</p>
+            </div>
+            <ul>
+                <li data-yt="WvQ9Tr_60sI"><strong>Small Town Game</strong> Growing up in small-town America, with the whole town at the big high school basketball game.</li>
+                <li data-yt="-YDuHv_b0Ik"><strong>Grandma's Swing</strong> The first song I wrote, for my in-laws' 25th anniversary. The family still sings it.</li>
+                <li><strong>The Lande Family Reunion Song</strong> For my cousins. Our reunions have been going for more than 100 years, and they sing it every year. <a href="https://www.youtube.com/watch?v=6JGgL2802kQ" target="_blank" rel="noopener">Listen now</a></li>
+                <li data-yt="6bSYJ58kC0I"><strong>Red Dog Saloon</strong> For Sue. We met at the old Red Dog Saloon.</li>
+                <li><strong>A Song for Michelle</strong> For my daughter Michelle, born while I was in the Air Force in Berlin during the Cold War. <a href="https://www.youtube.com/watch?v=63oe_VfRTnU" target="_blank" rel="noopener">Listen now</a></li>
+                <li><strong>Once More Daddy Please</strong> For my daughter Melanie.</li>
+                <li><strong>What's to Become of Melissa</strong> For my daughter Melissa.</li>
+                <li data-yt="vr9v7gwQMVc"><strong>Second Chance Love</strong> Written with Gay, about finding the way from grief back to love.</li>
+                <li data-yt="5dq_1T-j8rk"><strong>Cottage by the Sea</strong> For Gay, written in Florida from her thoughts about the house.</li>
+            </ul>
         </div>
 
         <div class="studio">
@@ -796,6 +829,19 @@
         link.addEventListener('click', () => {
             document.querySelector('nav ul').classList.remove('active');
         });
+    });
+
+    // My life in songs: a scheduled video has no thumbnail until YouTube makes it public, so the link appears by itself on release day
+    document.querySelectorAll('.songs li[data-yt]').forEach(li => {
+        const img = new Image();
+        img.onload = () => {
+            if (img.naturalWidth < 200) return;
+            const a = document.createElement('a');
+            a.href = 'https://www.youtube.com/watch?v=' + li.dataset.yt;
+            a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Listen now';
+            li.append(' ', a);
+        };
+        img.src = 'https://i.ytimg.com/vi/' + li.dataset.yt + '/mqdefault.jpg';
     });
 </script>
 
