@@ -179,7 +179,7 @@
         .my-story figcaption { font-size: 0.95rem; color: #55504a; padding-top: 0.5rem; }
         .story-top { display: grid; grid-template-columns: 1fr 1.35fr; gap: 3rem; align-items: start; }
         .story-top figure img { width: 100%; }
-        .story-text { max-width: 750px; margin-top: 1rem; }
+        .story-flip { grid-template-columns: 1.35fr 1fr; margin-top: 2.5rem; }
         .my-story h3 { font-family: var(--font-heading); font-size: 1.9rem; line-height: 1.25; color: var(--color-dark); margin: 3rem 0 1.5rem; }
         .wives { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
         .wives img { width: 260px; border-bottom: 3px solid var(--color-dark); }
@@ -482,8 +482,9 @@
             .doors li { border-bottom: 1px solid rgba(255,255,255,0.2); }
             .ask-doc .container { grid-template-columns: 1fr; gap: 0; }
             .ask-doc-text { padding-bottom: 1.5rem; }
-            .story-top, .wives { grid-template-columns: 1fr; gap: 1.8rem; }
+            .story-top, .story-flip, .wives { grid-template-columns: 1fr; gap: 1.8rem; }
             .story-top figure { max-width: 480px; }
+            .story-flip figure { order: -1; }
             .ask-doc img { max-width: 520px; margin: 0 auto; }
             .steps-grid {
                 grid-template-columns: 1fr;
@@ -597,20 +598,27 @@
         <h2>This is about me giving back</h2>
         <div class="story-top">
             <figure>
-                <img src="images/academy-bruce-sue-ranch.webp" width="835" height="1000" alt="A young Bruce Lande in a white cowboy hat playing guitar in front of hay bales, with Sue standing beside him" loading="lazy">
-                <figcaption>With Sue at her family's ranch in Lafayette, New York</figcaption>
+                <img src="images/academy-mom-and-dad.webp" width="1000" height="986" alt="Bruce's mom and dad smiling, he in a pink plaid jacket and she in a bright patterned dress" loading="lazy">
+                <figcaption>My mom and dad</figcaption>
             </figure>
             <div>
                 <p>My mother bought me my first guitar. I was struggling through that first passage of life, from teenager to adulthood. I was dropping out of college and about to go into the Air Force.</p>
                 <p>We went to the local music shop in Windom, Minnesota, and the owner recommended a <strong>four-string guitar</strong> to learn on. I wish I still had it! It was perfect. It was so much easier than starting on a steel-string acoustic. My fingers didn't hurt, and the chords were easy to finger and play. I recommend one to anyone who truly wants to learn. When I "graduated" to a regular guitar, the whole transition was easier.</p>
+                <p>Around the same time, my father wrote me a letter. Inside it was the poem "Don't Quit." I kept that poem.</p>
                 <p>I never had a formal lesson. I just picked it up as I went along. Sixty years ago there was no internet, so I learned by wearing out the grooves on a record player. <em>(Josie: "What's a record player, Grandpa?")</em></p>
-                <p>In the Air Force I had a roommate who played, and he sold me my first real six-string. That's a line from a song someplace! We "performed" for my fianc&eacute;e Sue and her family at the ranch in Lafayette, New York.</p>
-                <p>Then came Berlin, during the Cold War. Between shifts listening to Russian pilots flying around the city, a fellow airman taught me to play. I don't even remember his name, but he got me grounded.</p>
             </div>
         </div>
-        <div class="story-text">
-            <p>Over the years, many people took the time to show me things I asked about. So this is about me giving back, and trying to give you all the things I've learned in my 60 years of playing.</p>
-            <p>For the past 10 years or so I've documented my journey, and I have a wonderful repository of what I've learned: lessons, instruments and guitar heroes. Now I'm making it available to everyone who wants to learn.</p>
+        <div class="story-top story-flip">
+            <div>
+                <p>In the Air Force I had a roommate who played, and he sold me my first real six-string. That's a line from a song someplace! We "performed" for my fianc&eacute;e Sue and her family at the ranch in Lafayette, New York.</p>
+                <p>Then came Berlin, during the Cold War. Between shifts listening to Russian pilots flying around the city, a fellow airman taught me to play. I don't even remember his name, but he got me grounded.</p>
+                <p>Over the years, many people took the time to show me things I asked about. So this is about me giving back, and trying to give you all the things I've learned in my 60 years of playing.</p>
+                <p>For the past 10 years or so I've documented my journey, and I have a wonderful repository of what I've learned: lessons, instruments and guitar heroes. Now I'm making it available to everyone who wants to learn.</p>
+            </div>
+            <figure>
+                <img src="images/academy-bruce-sue-ranch.webp" width="835" height="1000" alt="A young Bruce Lande in a white cowboy hat playing guitar in front of hay bales, with Sue standing beside him" loading="lazy">
+                <figcaption>With Sue at her family's ranch in Lafayette, New York</figcaption>
+            </figure>
         </div>
 
         <h3>Dedicated to my two wives. I am a lucky man.</h3>
