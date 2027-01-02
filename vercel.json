@@ -12,6 +12,9 @@
     { "source": "/academy", "destination": "/lessons.html", "permanent": false },
     { "source": "/academy,", "destination": "/lessons.html", "permanent": false },
     { "source": "/academy.", "destination": "/lessons.html", "permanent": false },
+    { "source": "/learn", "destination": "/learn.html", "permanent": false },
+    { "source": "/learn,", "destination": "/learn.html", "permanent": false },
+    { "source": "/learn.", "destination": "/learn.html", "permanent": false },
     { "source": "/find", "destination": "https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html", "permanent": false },
     { "source": "/find,", "destination": "https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html", "permanent": false },
     { "source": "/find.", "destination": "https://cms-paid-dev.vercel.app/ASK_DOC_FINDER.html", "permanent": false }
